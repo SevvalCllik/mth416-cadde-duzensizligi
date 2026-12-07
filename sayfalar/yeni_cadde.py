@@ -19,6 +19,12 @@ def _onbellek() -> dict:
     return {}
 
 
+def _tarih(t: str) -> str:
+    """5/21/2025 -> 21.05.2025 (başka biçimleri olduğu gibi bırakır)."""
+    p = t.split("/")
+    return f"{int(p[1]):02d}.{int(p[0]):02d}.{p[2]}" if len(p) == 3 and all(x.isdigit() for x in p) else t
+
+
 def _anahtar(ad: str, ilce: str) -> tuple:
     return (hat.ad_duzelt(ad).casefold(), ilce)
 
@@ -26,10 +32,10 @@ def _anahtar(ad: str, ilce: str) -> tuple:
 st.caption("MTH 416 · Dönem projesi")
 st.title("Yeni cadde analizi")
 st.markdown(
-    "İstanbul'dan bir cadde yazın. Site projede üç caddeye uygulanan adımların aynısını uygular: "
-    "ekseni OpenStreetMap'ten alır, uydu karelerini Esri'den indirir, cephe binalarını bulur ve beş "
-    "parametreyi ölçer. Skor, üç caddeden kurulup **dondurulmuş** ölçekle hesaplanır. Bu yüzden yeni "
-    "cadde, üç caddenin sonuçlarını değiştirmez.")
+    "İstanbul'dan bir cadde adı yazın ve ilçesini seçin. Site, projedeki üç caddeye uygulanan adımların aynısını uygular:\n"
+    "1. Caddenin konumunu OpenStreetMap'ten bulur ve uydu görüntüsünü indirir.\n"
+    "2. Caddeye bakan binaları bulur ve beş parametreyi ölçer.\n"
+    "3. Skoru, projedeki üç caddeyle **aynı ölçekte** hesaplar. Yeni cadde üç caddenin sonuçlarını değiştirmez.")
 
 with st.form("arama"):
     a, b = st.columns([3, 2])
@@ -94,88 +100,84 @@ sira = int(hepsi.loc[hepsi.sid == "yeni", "sira"].iloc[0])
 
 k1, k2 = st.columns([1, 1])
 with k1:
-    o.kart('<span class="etiket" style="background:#eda100"></span>Bileşik düzensizlik skoru',
-           o.sayi(oz["skor"]),
-           f"± {o.sayi(oz.get('skor_sh'), isaret=False)} standart hata · {oz['n_bina']} cephe binası")
+    o.kart('<span class="etiket" style="background:#eda100"></span>Düzensizlik skoru',
+           o.sayi(oz["skor"]), o.SKOR_BIRIM,
+           f"Standart hata ± {o.sayi(oz.get('skor_sh'), isaret=False)}<br>{oz['n_bina']} cephe binası ölçüldü")
 with k2:
-    o.kart("Dört cadde arasında sıra", f"{sira}. / 4",
-           "1 = en düzensiz, 4 = en düzenli")
+    o.kart("Dört cadde arasındaki sırası", f"{sira}.", "/ 4",
+           "1 = en düzensiz, 4 = en düzenli<br>Projedeki üç caddeyle birlikte")
 
 for u in oz["uyarilar"]:
     if "gölge" in u:
         continue
-    st.warning(u, icon="⚠️")
+    st.warning(u)
 
 st.write("")
-st.altair_chart(o.skor_grafigi(hepsi), width="stretch")
+st.subheader("Projedeki üç caddeyle karşılaştırma")
+st.altair_chart(o.skor_grafigi(hepsi), width="content")
+o.okuma(
+    "<b>Nasıl okunur:</b> Ortadaki siyah çizgi (0) projedeki üç caddenin ortalamasıdır. Çubuk sağa uzanıyorsa cadde "
+    "ortalamadan daha düzensiz, sola uzanıyorsa daha düzenli.<br>"
+    "<b>Sağdaki yazı:</b> Skor, ortalamadan standart hatasından daha uzaksa yönü yazılır; değilse \"ortalamaya yakın\" denir.<br>"
+    "<b>Birim:</b> standart sapma. Örneğin +0,30, bu caddedeki binaların üç caddenin ortalamasından 0,30 standart "
+    "sapma daha düzensiz olduğu anlamına gelir.")
 
 # Üç caddeyle karşılaştırma: projedeki kural (fark < SH toplamı ise "fark yok")
 satirlar = []
 for r in ref.itertuples():
     fark = oz["skor"] - r.skor
     esik = (oz.get("skor_sh") or 0) + r.sh
-    if math.isfinite(esik) and abs(fark) < esik:
-        hukum = "güvenilir bir fark yok"
+    hukum = o.fark_hukmu(oz["skor"], oz.get("skor_sh"), r.skor, r.sh)
+    if hukum == "fark yok":
+        metin = f"güvenilir bir fark yok (fark {o.sayi(abs(fark), isaret=False)} < SH toplamı {o.sayi(esik, isaret=False)})"
     else:
-        hukum = "yeni cadde **daha düzensiz**" if fark > 0 else "yeni cadde **daha düzenli**"
-    satirlar.append(f"- {r.cadde} ile karşılaştırma: {hukum} (fark {o.sayi(fark)}, SH toplamı "
-                    f"{o.sayi(esik, isaret=False)})")
+        metin = f"yeni cadde **{hukum}** (fark {o.sayi(abs(fark), isaret=False)} > SH toplamı {o.sayi(esik, isaret=False)})"
+    satirlar.append(f"- {r.cadde}: {metin}")
+st.markdown("**Ne gösteriyor?**")
 st.markdown("\n".join(satirlar))
 st.caption("Kural: iki caddenin skor farkı, standart hatalarının toplamından küçükse fark güvenilir sayılmaz.")
 
-with st.expander("ℹ️ Veri bilgisi"):
+with st.expander("Veri bilgisi"):
     bilgi = {
-        "OSM'deki ad": oz["ad"],
+        "OpenStreetMap'teki adı": oz["ad"],
         "Analiz edilen uzunluk": f"{oz['eksen']['uzunluk_m']} m (caddenin tamamı {oz['eksen']['toplam_m']} m)",
-        "Kare": f"{oz['n_kare']} kare (512 × 512 piksel, 0,45 m/piksel)",
-        "Dikiş nedeniyle atılan kare": oz["n_dikis"],
-        "Uydu / çekim tarihi": f"{', '.join(oz.get('uydu', [])) or '–'} / {', '.join(oz.get('tarih', [])) or '–'}",
-        "Kaynak çözünürlük": ", ".join(f"{x} m" for x in oz.get("kaynak_coz", [])) or "–",
-        "Keskinlik (hedef 677)": f"{oz['keskinlik']:.0f} (hedefin %{100 * oz['keskinlik_oran']:.0f}'i)",
-        "Keskinlik eşitleme (Gauss σ)": o.sayi(oz['sigma'], isaret=False),
+        "Kare sayısı": f"{oz['n_kare']} kare (her biri 512 × 512 piksel, bir piksel 0,45 m)",
+        "Dikiş nedeniyle atılan kare": f"{oz['n_dikis']} kare",
+        "Uydu / çekim tarihi": f"{', '.join(oz.get('uydu', [])) or '–'} / {', '.join(_tarih(t) for t in oz.get('tarih', [])) or '–'}",
+        "Görüntü çözünürlüğü": ", ".join(f"{x} m".replace(".", ",") for x in oz.get("kaynak_coz", [])) or "–",
+        "Keskinlik": f"{oz['keskinlik']:.0f} (hedef 677; hedefin %{100 * oz['keskinlik_oran']:.0f}'i)",
+        "Keskinlik eşitleme (Gauss σ, piksel)": o.sayi(oz['sigma'], isaret=False),
         "Cephe binası / bitişik grup": f"{oz['n_bina']} / {oz['n_bitisik']}",
     }
-    st.dataframe(pd.DataFrame(bilgi.items(), columns=["", "Değer"]).astype(str), hide_index=True,
+    st.dataframe(pd.DataFrame(bilgi.items(), columns=["Bilgi", "Değer"]).astype(str), hide_index=True,
                  width="stretch")
     for u in oz["uyarilar"]:
         if "gölge" in u:
             st.caption(u)
 
-with st.expander("📊 Parametre tablosu"):
-    zt = o.z_ozet()
+pt = oz["parametreler"]
+yeni_p = pd.DataFrame([{"cadde": yeni["cadde"], "sid": "yeni", "parametre": r.parametre,
+                        "z": r.z_ortalama, "sh": r.standart_hata, "n": r.n} for r in pt.itertuples()])
+tum_p = pd.concat([o.referans_parametre_tablosu(), yeni_p], ignore_index=True)
+
+with st.expander("Parametre tablosu"):
+    st.markdown("**Ortanca değerler** (her parametre kendi biriminde)")
     ort = o.ortancalar()
-    pt = oz["parametreler"].set_index("parametre")
-    satir = []
-    for p in o.PARAM:
-        r = {"Parametre": o.ETIKET[p], "Birim": o.BIRIM[p], "n": int(pt.loc[p, "n"]),
-             "Ortanca": round(float(pt.loc[p, "ortanca"]), 3) if pd.notna(pt.loc[p, "ortanca"]) else None,
-             "z (± SH)": f"{o.sayi(pt.loc[p, 'z_ortalama'])} ± {o.sayi(pt.loc[p, 'standart_hata'], isaret=False)}"}
-        for sid in o.CADDELER:
-            z = zt[(zt.sokak_id == sid) & (zt.parametre == p)].iloc[0]
-            r[f"{o.CADDELER[sid]['semt']} z"] = o.sayi(z.z_ortalama)
-        satir.append(r)
-    st.dataframe(pd.DataFrame(satir), hide_index=True, width="stretch")
-    st.caption("Ortanca, yeni caddenin kendi birimindeki değeridir. z değerleri yöne göre işaretlidir: "
-               "büyük z = daha düzensiz. Sağdaki üç sütun projedeki caddelerin z ortalamalarıdır.")
-    for p in o.PARAM:
-        st.markdown(f"**{o.ETIKET[p]}:** {o.ACIKLAMA[p]}")
+    degerler = {"Yeni cadde": pt.set_index("parametre")["ortanca"].to_dict()}
+    degerler.update({o.CADDELER[s]["semt"]: ort.loc[s].to_dict() for s in o.CADDELER})
+    st.dataframe(o.deger_tablosu(degerler), hide_index=True, width="stretch")
+    st.markdown("**z-skorları** (± standart hata, birim: standart sapma; artı = daha düzensiz)")
+    st.dataframe(o.z_tablosu(tum_p), hide_index=True, width="stretch")
+    st.markdown("**Parametreler ne ölçüyor?**")
+    st.dataframe(o.parametre_tanim_tablosu(), hide_index=True, width="stretch")
 
-with st.expander("📈 Grafikler"):
-    pt = oz["parametreler"]
-    yeni_p = pd.DataFrame([{"cadde": yeni["cadde"], "sid": "yeni", "parametre": r.parametre,
-                            "z": r.z_ortalama, "sh": r.standart_hata, "n": r.n} for r in pt.itertuples()]
-                          + [{"cadde": yeni["cadde"], "sid": "yeni", "parametre": "skor", "z": oz["skor"],
-                              "sh": oz.get("skor_sh"), "n": oz["n_bina"]}])
-    st.subheader("Parametrelere göre z-skoru")
-    st.altair_chart(o.parametre_grafigi(pd.concat([o.referans_parametre_tablosu(), yeni_p])),
-                    width="content")
-    st.subheader("Bina düzeyinde skor dağılımı")
-    st.caption("Her nokta bir cephe binası (yapı lekesi).")
-    yb = oz["binalar"]
-    yeni_d = pd.DataFrame({"cadde": yeni["cadde"], "sid": "yeni", "skor": yb["skor"].values})
-    st.altair_chart(o.dagilim_grafigi(pd.concat([o.referans_dagilim(), yeni_d])), width="stretch")
+with st.expander("Farkı hangi özellik yarattı?"):
+    st.altair_chart(o.katki_grafigi(tum_p), width="stretch")
+    o.okuma(
+        "<b>Nasıl okunur:</b> Her satır bir özellik, her renk bir cadde. Çubuk sağa uzanıyorsa cadde o "
+        "özellikte ortalamadan daha düzensiz, sola uzanıyorsa daha düzenli. İnce siyah çizgi ± 1 standart hata.")
 
-with st.expander("🖼️ İşlenmiş görüntüler"):
+with st.expander("İşlenmiş görüntüler"):
     g = oz["goruntuler"]
     st.markdown("**Haritada analiz edilen bölüm**")
     tum = oz["eksen"]["tum_cizgi"]
@@ -191,10 +193,10 @@ with st.expander("🖼️ İşlenmiş görüntüler"):
     st.caption("Sarı: analiz edilen 700 m. Gri: caddenin geri kalanı.")
     a, b = st.columns(2)
     if "ham" in g:
-        a.image(g["ham"], caption="Uydu mozaiği. Sarı: cadde ekseni (OSM), camgöbeği: ±30 m cephe arama sınırı.")
+        a.image(g["ham"], caption="Uydu görüntüsü. Sarı: cadde ekseni, camgöbeği: binaların arandığı ±30 m'lik şerit.")
     if "tespit" in g:
-        b.image(g["tespit"], caption="Bina tespiti. Yeşil: ölçüme giren cephe binası, turuncu: bitişik grup "
-                                     "(>500 m²), gri çizgi: diğer lekeler. Soluk kare: dışarıda bırakılan kare.")
+        b.image(g["tespit"], caption="Bulunan binalar. Yeşil: ölçülen cephe binası, turuncu: bitişik bina grubu "
+                                     "(500 m² üstü), gri çizgi: ölçüme girmeyen diğer binalar. Soluk kare: dışarıda bırakılan kare.")
     ad_ = oz["adimlar"]
     if ad_:
         st.divider()

@@ -1,4 +1,5 @@
-"""Sayfaların ortak verisi ve grafikleri."""
+"""Sayfaların ortak verisi, metinleri ve grafikleri."""
+import json
 from pathlib import Path
 
 import altair as alt
@@ -14,14 +15,23 @@ PARAM = ["sikisiklik", "kenar_yogunlugu", "yonelim_sapmasi", "doku_karisikligi",
 ETIKET = {"sikisiklik": "Sıkışıklık", "kenar_yogunlugu": "Kenar yoğunluğu",
           "yonelim_sapmasi": "Yönelim sapması", "doku_karisikligi": "Doku karışıklığı",
           "sekil_duzeni": "Şekil düzeni", "skor": "Bileşik skor"}
-BIRIM = {"sikisiklik": "m", "kenar_yogunlugu": "oran", "yonelim_sapmasi": "°",
-         "doku_karisikligi": "GLCM kontrastı", "sekil_duzeni": "0–1"}
-ACIKLAMA = {
-    "sikisiklik": "En yakın komşu binaya mesafe. Kısaldıkça düzensiz sayılır.",
-    "kenar_yogunlugu": "Çatı içindeki Canny kenar piksellerinin oranı. Arttıkça düzensiz.",
-    "yonelim_sapmasi": "Binanın, karedeki baskın bina yönünden sapması. Arttıkça düzensiz.",
-    "doku_karisikligi": "~7 m'lik pencerelerde GLCM kontrastı. Arttıkça düzensiz.",
-    "sekil_duzeni": "Dikdörtgensellik (1 = tam dikdörtgen). Düştükçe düzensiz."}
+# Parametrenin ne ölçtüğü (kısa, tek cümle)
+NE_OLCER = {
+    "sikisiklik": "Binanın en yakın komşu binaya uzaklığı.",
+    "kenar_yogunlugu": "Çatı yüzeyindeki kenar (çizgi, köşe) piksellerinin çatıya oranı.",
+    "yonelim_sapmasi": "Binanın, o bölgedeki binaların çoğunun baktığı yönden ne kadar döndüğü.",
+    "doku_karisikligi": "Çatı yüzeyinin ne kadar alacalı olduğu (yan yana piksellerin parlaklık farkı).",
+    "sekil_duzeni": "Binanın, onu saran en küçük dikdörtgeni ne kadar doldurduğu."}
+BIRIM = {"sikisiklik": "metre", "kenar_yogunlugu": "yüzde (%)", "yonelim_sapmasi": "derece (°)",
+         "doku_karisikligi": "birimsiz (GLCM kontrastı)", "sekil_duzeni": "yüzde (%)"}
+# Grafik ekseninde gösterilecek birim ve çarpan (oranlar yüzdeye çevrilir)
+EKSEN = {"sikisiklik": ("En yakın komşuya uzaklık (m)", 1),
+         "kenar_yogunlugu": ("Kenar pikseli oranı (%)", 100),
+         "yonelim_sapmasi": ("Baskın yönden sapma (°)", 1),
+         "doku_karisikligi": ("GLCM kontrastı (birimsiz)", 1),
+         "sekil_duzeni": ("Dikdörtgeni doldurma oranı (%)", 100)}
+YON = {"sikisiklik": "Küçüldükçe", "kenar_yogunlugu": "Büyüdükçe", "yonelim_sapmasi": "Büyüdükçe",
+       "doku_karisikligi": "Büyüdükçe", "sekil_duzeni": "Küçüldükçe"}
 
 CADDELER = {
     "kar-01": {"ad": "Fevzipaşa Cd.", "semt": "Karagümrük", "ilce": "Fatih", "uydu": "LG04",
@@ -35,6 +45,20 @@ CADDELER = {
 RENK = {"kar-01": "#2a78d6", "goz-01": "#eb6834", "cag-01": "#1baf7a", "yeni": "#eda100"}
 ATIF = ("Görüntü: Esri World Imagery (Esri, Vantor, Earthstar Geographics ve GIS Kullanıcı Topluluğu). "
         "Yol geometrisi: © OpenStreetMap katkıcıları.")
+
+SKOR_BIRIM = "standart sapma"
+
+TERIMLER = """
+| Terim | Anlamı |
+|---|---|
+| **Cephe binası** | Caddeye bakan ilk sıradaki bina. Yalnızca bunlar ölçülür. |
+| **Yapı lekesi** | Görüntüde tek parça görünen bina ya da bitişik bina grubu. Ölçüm birimi budur. |
+| **z-skoru** | Bir ölçümün, üç caddedeki 85 binanın ortalamasından kaç standart sapma uzakta olduğu. Böylece metre, derece ve yüzde gibi farklı birimler aynı ölçeğe gelir. |
+| **Standart sapma** | Binalar arasındaki tipik farklılık. Skorların birimi budur. |
+| **Bileşik skor** | Beş parametrenin z-skorlarının ağırlıklı ortalaması. 0 = ortalama, artı = daha düzensiz, eksi = daha düzenli. |
+| **Standart hata (SH)** | Cadde ortalamasının ne kadar güvenilir olduğu. Küçükse sonuç sağlamdır. |
+| **Fark kuralı** | İki caddenin skor farkı, standart hatalarının toplamından küçükse "fark yok" denir. |
+"""
 
 
 def kisa(sid: str) -> str:
@@ -64,124 +88,233 @@ def ortancalar() -> pd.DataFrame:
     return b.groupby("sokak_id")[PARAM].median()
 
 
+@st.cache_data
+def referans() -> dict:
+    return json.loads((VERI / "referans.json").read_text(encoding="utf-8"))
+
+
+@st.cache_data
+def karsilastirma() -> pd.DataFrame:
+    return pd.read_csv(VERI / "karsilastirma.csv").set_index("sokak_id")
+
+
+@st.cache_data
+def disarida_birakma() -> pd.DataFrame:
+    return pd.read_csv(VERI / "disarida_birakma.csv").set_index("disarida_sokak")
+
+
+def agirliklar() -> dict:
+    return {p: referans()["skor"]["parametreler"][p]["agirlik"] for p in PARAM}
+
+
 def stil():
     st.markdown("""
     <style>
       .block-container {max-width: 1100px; padding-top: 3.6rem;}
       .skor-kart {border: 1px solid #e4e3df; border-radius: 14px; padding: 1.1rem 1.3rem;
-                  background: #fcfcfb;}
+                  background: #fcfcfb; height: 100%;}
       .skor-kart .baslik {font-size: .85rem; color: #52514e; margin-bottom: .2rem;}
       .skor-kart .deger {font-size: 2.4rem; font-weight: 650; line-height: 1.1; color: #0b0b0b;}
-      .skor-kart .alt {font-size: .9rem; color: #52514e; margin-top: .25rem;}
+      .skor-kart .birim {font-size: .95rem; font-weight: 400; color: #52514e; margin-left: .3rem;}
+      .skor-kart .alt {font-size: .9rem; color: #52514e; margin-top: .35rem; line-height: 1.45;}
       .etiket {display:inline-block; width:.7rem; height:.7rem; border-radius:3px; margin-right:.35rem;
                vertical-align: middle;}
+      .adim {font-size: .8rem; font-weight: 600; letter-spacing: .06em; color: #2a78d6;
+             text-transform: uppercase; margin: 2.2rem 0 -.6rem 0;}
+      .kutu-baslik {font-weight: 600; color: #0b0b0b;}
+      .okuma {font-size: .92rem; color: #3d3c39; background: #f6f5f2; border-radius: 10px;
+              padding: .7rem 1rem; margin: .2rem 0 1rem 0; line-height: 1.55;}
       .atif {font-size: .78rem; color: #6b6a66; margin-top: 2rem;}
     </style>""", unsafe_allow_html=True)
 
 
-def kart(baslik: str, deger: str, alt: str = ""):
+def kart(baslik: str, deger: str, birim: str = "", alt: str = ""):
+    b = f'<span class="birim">{birim}</span>' if birim else ""
     st.markdown(f'<div class="skor-kart"><div class="baslik">{baslik}</div>'
-                f'<div class="deger">{deger}</div><div class="alt">{alt}</div></div>',
+                f'<div class="deger">{deger}{b}</div><div class="alt">{alt}</div></div>',
                 unsafe_allow_html=True)
 
 
-def sayi(x: float, basamak: int = 2, isaret: bool = True) -> str:
+def okuma(metin: str):
+    """Grafiğin altındaki 'nasıl okunur' kutusu."""
+    st.markdown(f'<div class="okuma">{metin}</div>', unsafe_allow_html=True)
+
+
+def sayi(x, basamak: int = 2, isaret: bool = True) -> str:
     if x is None or not np.isfinite(x):
         return "–"
     s = f"{x:+.{basamak}f}" if isaret else f"{x:.{basamak}f}"
     return s.replace(".", ",").replace("-", "−")
 
 
+def deger(p: str, x) -> str:
+    """Parametre değerini kendi birimiyle yazar: 4,9 m · %14,7 · 18,0° · 3,32 · %54."""
+    if x is None or not np.isfinite(x):
+        return "–"
+    if p == "sikisiklik":
+        return f"{sayi(x, 1, False)} m"
+    if p == "kenar_yogunlugu":
+        return f"%{sayi(100 * x, 1, False)}"
+    if p == "yonelim_sapmasi":
+        return f"{sayi(x, 1, False)}°"
+    if p == "sekil_duzeni":
+        return f"%{sayi(100 * x, 0, False)}"
+    return sayi(x, 2, False)
+
+
+def ayrilma(ad: str) -> str:
+    """Ayrılma eki: Çağlayan'dan, Göztepe'den, Karagümrük'ten."""
+    sesli = [c for c in ad.lower() if c in "aıoueiöü"]
+    ince = bool(sesli) and sesli[-1] in "eiöü"
+    sert = ad[-1].lower() in "çfhkpsşt"
+    return f"{ad}'{'t' if sert else 'd'}{'e' if ince else 'a'}n"
+
+
+def fark_hukmu(a: float, sh_a: float, b: float, sh_b: float) -> str:
+    """Projedeki kural: |fark| < SH toplamı ise fark yok."""
+    esik = (sh_a or 0) + (sh_b or 0)
+    if np.isfinite(esik) and abs(a - b) < esik:
+        return "fark yok"
+    return "daha düzensiz" if a > b else "daha düzenli"
+
+
 # --------------------------------------------------------------------------
-# Grafikler (Altair): ince işaretler, sıfır çizgisi, hover ipucu, doğrudan etiket
+# Grafikler (Altair)
 # --------------------------------------------------------------------------
 TR_SAYI = "replace(replace(format(datum.value, '.2~f'), '.', ','), '-', '−')"
+GRI = "#52514e"
 
 
 def _temel(ch):
     return (ch.configure_view(strokeWidth=0)
-              .configure_axis(labelColor="#52514e", titleColor="#52514e", gridColor="#e4e3df",
+              .configure_axis(labelColor=GRI, titleColor=GRI, gridColor="#ecebe7",
                               domainColor="#c3c2b7", tickColor="#c3c2b7", labelFontSize=12,
-                              titleFontSize=12, titleFontWeight="normal")
+                              titleFontSize=12, titleFontWeight="normal", titlePadding=10)
               .configure_axisX(labelExpr=TR_SAYI)
-              .configure_legend(labelColor="#52514e", titleColor="#52514e", labelFontSize=12,
+              .configure_legend(labelColor=GRI, titleColor=GRI, labelFontSize=12,
                                 orient="top", title=None, labelLimit=320, columns=2))
 
 
+def _renk(df: pd.DataFrame) -> alt.Scale:
+    caddeler = list(dict.fromkeys(df["cadde"]))
+    sidler = list(dict.fromkeys(df["sid"]))
+    return alt.Scale(domain=caddeler, range=[RENK[s] for s in sidler])
+
+
+def _sifir():
+    return alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#8a8984", strokeDash=[4, 3]).encode(x="x:Q")
+
+
+def skor_yorumu(skor: float, sh) -> str:
+    """Skoru düz cümleye çevirir: ortalamadan (0) bir standart hatadan fazla uzaksa yönünü söyler."""
+    sh = sh if sh is not None and np.isfinite(sh) else 0.0
+    if abs(skor) <= sh:
+        return "Ortalamaya yakın"
+    return "Ortalamadan daha düzensiz" if skor > 0 else "Ortalamadan daha düzenli"
+
+
 def skor_grafigi(df: pd.DataFrame):
-    """df: cadde, sid, skor, sh, n. Ort ± SH, yatay; sıfır = üç caddenin ortalaması."""
+    """df: cadde, sid, skor, sh, n. Solda 0'dan uzanan çubuklar, sağda her caddenin düz cümleyle yorumu."""
     d = df.copy()
-    d["alt"] = d["skor"] - d["sh"].fillna(0)
-    d["ust"] = d["skor"] + d["sh"].fillna(0)
     d["skor_yazi"] = d["skor"].map(lambda v: sayi(v))
-    d["sh_yazi"] = d["sh"].map(lambda v: sayi(v, isaret=False))
+    d["yorum"] = [skor_yorumu(v, e) for v, e in zip(d["skor"], d["sh"])]
+    d["detay"] = [(f"± {sayi(e, isaret=False)} standart hata · " if e is not None and np.isfinite(e) else "")
+                  + f"{int(n)} bina" for e, n in zip(d["sh"], d["n"])]
     sira = d.sort_values("skor", ascending=False)["cadde"].tolist()
-    renk = alt.Scale(domain=d["cadde"].tolist(), range=[RENK[s] for s in d["sid"]])
-    y = alt.Y("cadde:N", sort=sira, title=None, axis=alt.Axis(labelLimit=320))
-    ipucu = [alt.Tooltip("cadde:N", title="Cadde"), alt.Tooltip("skor_yazi:N", title="Skor"),
-             alt.Tooltip("sh_yazi:N", title="Standart hata"), alt.Tooltip("n:Q", title="Cephe binası")]
-    sifir = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#8a8984", strokeDash=[4, 3]).encode(x="x:Q")
-    hata = alt.Chart(d).mark_rule(strokeWidth=2).encode(
-        y=y, x=alt.X("alt:Q", title="Bileşik düzensizlik skoru (ort. ± SH)  →  daha düzensiz"),
-        x2="ust:Q", color=alt.Color("cadde:N", scale=renk, legend=None), tooltip=ipucu)
-    nokta = alt.Chart(d).mark_circle(size=170, opacity=1, stroke="#fcfcfb", strokeWidth=2).encode(
-        y=y, x="skor:Q", color=alt.Color("cadde:N", scale=renk, legend=None), tooltip=ipucu)
-    yazi = alt.Chart(d).mark_text(dy=-14, fontSize=12, color="#0b0b0b").encode(
-        y=y, x="skor:Q", text="skor_yazi:N")
-    return _temel(alt.layer(sifir, hata, nokta, yazi).properties(height=56 * len(d) + 40))
+    renk = _renk(d)
+    sinir = max(0.4, float(np.nanmax(np.abs(d["skor"]))) * 1.6)
+    yuk = 74 * len(d)
+    y = alt.Y("cadde:N", sort=sira, title=None,
+              axis=alt.Axis(labelLimit=260, labelFontSize=13, labelColor="#0b0b0b", ticks=False, domain=False,
+                            labelPadding=10))
+    x = alt.X("skor:Q", scale=alt.Scale(domain=[-sinir, sinir]),
+              axis=alt.Axis(grid=False, tickCount=5),
+              title=f"Düzensizlik skoru ({SKOR_BIRIM})")
+    ipucu = [alt.Tooltip("cadde:N", title="Cadde"), alt.Tooltip("skor_yazi:N", title=f"Skor ({SKOR_BIRIM})"),
+             alt.Tooltip("detay:N", title="Ayrıntı")]
+    def _yon(xv, t, hiza):
+        return alt.Chart(pd.DataFrame({"x": [xv], "t": [t]})).mark_text(
+            align=hiza, dy=-yuk / 2 - 12, fontSize=12, fontWeight="bold", color=GRI).encode(x="x:Q", text="t:N")
+    yon = _yon(-sinir, "← daha düzenli", "left") + _yon(sinir, "daha düzensiz →", "right")
+    cubuk = alt.Chart(d).mark_bar(size=38, cornerRadius=4).encode(
+        y=y, x=x, color=alt.Color("cadde:N", scale=renk, legend=None), tooltip=ipucu)
+    sifir = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#0b0b0b", strokeWidth=1.5).encode(x="x:Q")
+    sifir_yazi = alt.Chart(pd.DataFrame({"x": [0], "t": ["0 = üç caddenin ortalaması"]})).mark_text(
+        dy=-yuk / 2 - 12, fontSize=11, color=GRI).encode(x="x:Q", text="t:N")
+    arti = alt.Chart(d).transform_filter("datum.skor >= 0").mark_text(
+        align="left", dx=8, fontSize=16, fontWeight="bold", color="#0b0b0b").encode(y=y, x="skor:Q", text="skor_yazi:N")
+    eksi = alt.Chart(d).transform_filter("datum.skor < 0").mark_text(
+        align="right", dx=-8, fontSize=16, fontWeight="bold", color="#0b0b0b").encode(y=y, x="skor:Q", text="skor_yazi:N")
+    sol = alt.layer(sifir, cubuk, arti, eksi, sifir_yazi, yon).properties(width=560, height=yuk)
+    yazi_y = alt.Y("cadde:N", sort=sira, axis=None)
+    yorum = alt.Chart(d).mark_text(align="left", dy=-8, fontSize=14, fontWeight="bold").encode(
+        y=yazi_y, x=alt.value(0), text="yorum:N", color=alt.Color("cadde:N", scale=renk, legend=None))
+    detay = alt.Chart(d).mark_text(align="left", dy=11, fontSize=12, color=GRI).encode(
+        y=yazi_y, x=alt.value(0), text="detay:N")
+    sag = alt.layer(yorum, detay).properties(width=240, height=yuk)
+    return _temel(alt.hconcat(sol, sag, spacing=24).resolve_scale(color="shared"))
 
 
-def parametre_grafigi(df: pd.DataFrame):
-    """df: cadde, sid, parametre, z, sh. Parametre başına küçük çoklu (aynı x ölçeği)."""
-    d = df.copy()
+def katki_grafigi(df: pd.DataFrame):
+    """df: cadde, sid, parametre, z, sh, n. Her parametre bir satır, her cadde bir çubuk."""
+    d = df[df["parametre"].isin(PARAM)].copy()
     d["Parametre"] = d["parametre"].map(ETIKET)
     d["alt"] = d["z"] - d["sh"].fillna(0)
     d["ust"] = d["z"] + d["sh"].fillna(0)
     d["z_yazi"] = d["z"].map(lambda v: sayi(v))
-    d["sh_yazi"] = d["sh"].map(lambda v: sayi(v, isaret=False))
+    d["sh_yazi"] = d["sh"].map(lambda v: "± " + sayi(v, isaret=False))
     caddeler = list(dict.fromkeys(d["cadde"]))
-    sidler = list(dict.fromkeys(d["sid"]))
-    renk = alt.Scale(domain=caddeler, range=[RENK[s] for s in sidler])
-    y = alt.Y("cadde:N", sort=caddeler, title=None, axis=None)
+    renk = _renk(d)
+    sinir = max(0.6, float(np.nanmax(np.abs(d[["alt", "ust"]].to_numpy()))) * 1.1)
+    y = alt.Y("Parametre:N", sort=[ETIKET[p] for p in PARAM], title=None,
+              axis=alt.Axis(labelFontSize=13, labelColor="#0b0b0b", labelPadding=8, ticks=False, domain=False))
+    yo = alt.YOffset("cadde:N", sort=caddeler)
     ipucu = [alt.Tooltip("Parametre:N"), alt.Tooltip("cadde:N", title="Cadde"),
-             alt.Tooltip("z_yazi:N", title="z ortalaması"), alt.Tooltip("sh_yazi:N", title="Standart hata"),
-             alt.Tooltip("n:Q", title="n")]
-    sifir = alt.Chart().mark_rule(color="#8a8984", strokeDash=[4, 3]).encode(x=alt.datum(0))
-    hata = alt.Chart().mark_rule(strokeWidth=2).encode(
-        y=y, x=alt.X("alt:Q", title="z (ort. ± SH)  →  daha düzensiz"), x2="ust:Q",
-        color=alt.Color("cadde:N", scale=renk, title=None), tooltip=ipucu)
-    nokta = alt.Chart().mark_circle(size=110, opacity=1, stroke="#fcfcfb", strokeWidth=2).encode(
-        y=y, x="z:Q", color=alt.Color("cadde:N", scale=renk, title=None), tooltip=ipucu)
-    ch = alt.layer(sifir, hata, nokta, data=d).properties(height=26 * len(caddeler) + 10, width=520).facet(
-        row=alt.Row("Parametre:N", sort=[ETIKET[p] for p in PARAM + ["skor"]],
-                    header=alt.Header(labelAngle=0, labelAlign="left", labelAnchor="start", labelFontSize=12,
-                                      labelFontWeight="bold", labelColor="#0b0b0b", title=None,
-                                      labelOrient="top", labelPadding=2)),
-        spacing=6)
-    return _temel(ch)
+             alt.Tooltip("z_yazi:N", title=f"z ({SKOR_BIRIM})"), alt.Tooltip("sh_yazi:N", title="Standart hata"),
+             alt.Tooltip("n:Q", title="Ölçülen bina")]
+    cubuk = alt.Chart(d).mark_bar(height={"band": 0.8}, opacity=.9).encode(
+        y=y, yOffset=yo,
+        x=alt.X("z:Q", scale=alt.Scale(domain=[-sinir, sinir]),
+                title=f"z-skoru ({SKOR_BIRIM})    ← daha düzenli   ·   daha düzensiz →"),
+        color=alt.Color("cadde:N", scale=renk, sort=caddeler), tooltip=ipucu)
+    hata = alt.Chart(d).mark_rule(color="#0b0b0b", opacity=.45, strokeWidth=1.2).encode(
+        y=y, yOffset=yo, x="alt:Q", x2="ust:Q", tooltip=ipucu)
+    sifir = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#8a8984").encode(x="x:Q")
+    return _temel(alt.layer(cubuk, hata, sifir).properties(
+        height={"step": 16}, width="container"))
 
 
-def dagilim_grafigi(df: pd.DataFrame):
-    """df: cadde, sid, skor (bina düzeyi). Kutu + noktalar."""
-    caddeler = list(dict.fromkeys(df["cadde"]))
-    sidler = list(dict.fromkeys(df["sid"]))
-    renk = alt.Scale(domain=caddeler, range=[RENK[s] for s in sidler])
-    y = alt.Y("cadde:N", sort=caddeler, title=None, axis=alt.Axis(labelLimit=320))
-    kutu = alt.Chart(df).mark_boxplot(extent=1.5, size=22, opacity=0.35, outliers=False,
-                                      median={"color": "#0b0b0b"}).encode(
-        y=y, x=alt.X("skor:Q", title="Bina düzeyinde bileşik skor  →  daha düzensiz"),
-        color=alt.Color("cadde:N", scale=renk, legend=None))
-    nokta = alt.Chart(df).mark_circle(size=40, opacity=0.8).encode(
-        y=y, yOffset=alt.YOffset("jitter:Q"), x="skor:Q",
-        color=alt.Color("cadde:N", scale=renk, legend=None),
-        tooltip=[alt.Tooltip("cadde:N", title="Cadde"), alt.Tooltip("skor:Q", title="Skor", format="+.2f")]
-    ).transform_calculate(jitter="(random() - 0.5) * 18")
-    sifir = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#8a8984", strokeDash=[4, 3]).encode(x="x:Q")
-    return _temel(alt.layer(sifir, kutu, nokta).properties(height=62 * len(caddeler)))
+# --------------------------------------------------------------------------
+# Tablolar
+# --------------------------------------------------------------------------
+def parametre_tanim_tablosu() -> pd.DataFrame:
+    w = agirliklar()
+    return pd.DataFrame([{"Parametre": ETIKET[p], "Ne ölçer": NE_OLCER[p], "Birim": BIRIM[p],
+                          "Düzensiz sayılan": f"{YON[p]} düzensiz", "Skordaki ağırlık": f"%{100 * w[p]:.0f}"}
+                         for p in PARAM])
 
 
+def deger_tablosu(degerler: dict) -> pd.DataFrame:
+    """degerler: {sütun adı: {parametre: ortanca}} -> parametre başına birimli ortanca."""
+    return pd.DataFrame([{"Parametre": ETIKET[p], **{ad: deger(p, v.get(p)) for ad, v in degerler.items()}}
+                         for p in PARAM])
+
+
+def z_tablosu(df: pd.DataFrame) -> pd.DataFrame:
+    """df: cadde, parametre, z, sh -> satır parametre, sütun cadde, hücre 'z ± SH'."""
+    d = df[df["parametre"].isin(PARAM)].copy()
+    d["hucre"] = [f"{sayi(z)} ± {sayi(s, isaret=False)}" for z, s in zip(d["z"], d["sh"])]
+    t = d.pivot_table(index="parametre", columns="cadde", values="hucre", aggfunc="first", sort=False)
+    t = t.reindex(PARAM)[list(dict.fromkeys(d["cadde"]))]
+    t.index = [ETIKET[p] for p in t.index]
+    t.columns.name = None
+    return t.rename_axis("Parametre").reset_index()
+
+
+# --------------------------------------------------------------------------
+# Projenin üç caddesinin verisi
+# --------------------------------------------------------------------------
 def referans_skor_tablosu() -> pd.DataFrame:
-    """Üç caddenin skor tablosu (grafikler için)."""
     z = z_ozet()
     z = z[z["parametre"] == "skor"].set_index("sokak_id")
     s = skor_sokak().set_index("sokak_id")
@@ -195,10 +328,12 @@ def referans_parametre_tablosu() -> pd.DataFrame:
     return pd.DataFrame([{"cadde": kisa(r.sokak_id), "sid": r.sokak_id, "parametre": r.parametre,
                           "z": r.z_ortalama, "sh": r.standart_hata, "n": r.n}
                          for r in z.itertuples() if r.parametre in PARAM + ["skor"]]
-                        ).sort_values("sid", key=lambda s: s.map(list(CADDELER).index))
+                        ).sort_values("sid", key=lambda s: s.map(list(CADDELER).index), kind="stable")
 
 
-def referans_dagilim() -> pd.DataFrame:
+def referans_binalar() -> pd.DataFrame:
+    """Bina düzeyi: cadde, sid, beş parametre (kendi biriminde) ve skor."""
     b = skor_leke()
-    return pd.DataFrame({"cadde": b["sokak_id"].map(kisa), "sid": b["sokak_id"], "skor": b["skor"]}
-                        ).sort_values("sid", key=lambda s: s.map(list(CADDELER).index))
+    d = b[["sokak_id"] + PARAM + ["skor"]].rename(columns={"sokak_id": "sid"})
+    d.insert(0, "cadde", d["sid"].map(kisa))
+    return d.sort_values("sid", key=lambda s: s.map(list(CADDELER).index), kind="stable")

@@ -1,0 +1,38 @@
+{
+ "kar-01": {
+  "kare": "kar-01_t03",
+  "sigma": 0.0,
+  "parlaklik_ham": 51.31553775088909,
+  "parlaklik_isl": 46.88577829698157,
+  "renk_kaymasi_ham": 7.406695699342274,
+  "renk_kaymasi_isl": 2.3538552342347225,
+  "keskinlik_ham": 1177.6687090530613,
+  "keskinlik_isl": 1034.5728060425608,
+  "ortalama_fark": 11.353886922200521,
+  "degisen_oran": 0.997467041015625
+ },
+ "goz-01": {
+  "kare": "goz-01_t03",
+  "sigma": 0.5,
+  "parlaklik_ham": 57.71098548621267,
+  "parlaklik_isl": 52.023968319192264,
+  "renk_kaymasi_ham": 8.402776391935435,
+  "renk_kaymasi_isl": 2.3593437959053327,
+  "keskinlik_ham": 1858.696294415844,
+  "keskinlik_isl": 715.0208447413606,
+  "ortalama_fark": 5.124167124430339,
+  "degisen_oran": 0.3942527770996094
+ },
+ "cag-01": {
+  "kare": "cag-01_t03",
+  "sigma": 0.35,
+  "parlaklik_ham": 59.862028060297256,
+  "parlaklik_isl": 53.55735426807151,
+  "renk_kaymasi_ham": 9.244347954743981,
+  "renk_kaymasi_isl": 1.6163552414002595,
+  "keskinlik_ham": 707.4959929639008,
+  "keskinlik_isl": 710.3885292688938,
+  "ortalama_fark": 11.981526692708337,
+  "degisen_oran": 0.9913330078125
+ }
+}

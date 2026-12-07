@@ -1,113 +1,344 @@
-"""Sayfa 1: projenin kendi üç caddesi."""
+"""Sayfa 1: projenin kendi üç caddesi.
+
+Düzen: en üstte sonuç grafiği, altında sonuca hangi adımlarla ulaşıldığı (sırayla, önce/sonra).
+"""
+import json
+
 import pandas as pd
 import streamlit as st
 
 import ortak as o
 
 o.stil()
+ref = o.referans_skor_tablosu().set_index("sid")
+rj = o.referans()
+kar = o.karsilastirma()
+SIRA = ["kar-01", "goz-01", "cag-01"]
+SEMT = {s: o.CADDELER[s]["semt"] for s in SIRA}
 
+
+def adim(no: int, baslik: str):
+    st.markdown(f'<div class="adim">Adım {no} / 7</div>', unsafe_allow_html=True)
+    st.subheader(baslik)
+
+
+def ucluk(satirlar: dict, bicim=lambda v: v) -> pd.DataFrame:
+    """{satır adı: {sid: değer}} -> satır başına üç caddenin sütunu."""
+    return pd.DataFrame([{"": ad, **{SEMT[s]: bicim(d[s]) for s in SIRA}} for ad, d in satirlar.items()])
+
+
+def tam(x) -> str:
+    return f"{int(round(x)):,}".replace(",", ".")
+
+
+def ondalik(b):
+    return lambda v: o.sayi(v, b, False)
+
+
+# ==========================================================================
+# Sonuç (ilk ekran)
+# ==========================================================================
 st.caption("MTH 416 · Görsel Veri Analizine Giriş · Dönem projesi")
-st.title("Uydu görüntüsünden cadde yapı dokusu düzensizliği")
+st.title("Hangi cadde daha düzensiz?")
+st.markdown("İstanbul'daki üç caddenin uydu görüntüsünden, caddeye bakan binaları bulup ölçtük ve her caddeye "
+            "bir **düzensizlik skoru** verdik.")
+
+st.altair_chart(o.skor_grafigi(o.referans_skor_tablosu()), width="content")
+o.okuma(
+    "<b>Nasıl okunur:</b> Ortadaki siyah çizgi (0) üç caddenin ortalamasıdır. Çubuk sağa uzanıyorsa cadde ortalamadan "
+    "daha düzensiz, sola uzanıyorsa daha düzenli; çubuk ne kadar uzunsa fark o kadar büyük.<br>"
+    "<b>Sağdaki yazı:</b> Skor, ortalamadan standart hatasından (sonucun belirsizliğinden) daha uzaksa yönü yazılır; "
+    "değilse \"ortalamaya yakın\" denir.<br>"
+    "<b>Birim:</b> standart sapma. +0,13, o caddedeki binaların üç caddenin ortalamasından 0,13 standart sapma daha "
+    "düzensiz olduğu anlamına gelir. Birimin nereden geldiği Adım 6'da anlatılıyor.")
+
+
+def _karsilastir(a: str, b: str) -> str:
+    h = o.fark_hukmu(ref.loc[a, "skor"], ref.loc[a, "sh"], ref.loc[b, "skor"], ref.loc[b, "sh"])
+    fark = abs(ref.loc[a, "skor"] - ref.loc[b, "skor"])
+    esik = ref.loc[a, "sh"] + ref.loc[b, "sh"]
+    f, e = o.sayi(fark, isaret=False), o.sayi(esik, isaret=False)
+    if h == "fark yok":
+        return f"**{SEMT[a]} ile {SEMT[b]}** arasında güvenilir bir fark yok (fark {f}, standart hataların toplamı {e})."
+    return f"**{SEMT[a]}**, {o.ayrilma(SEMT[b])} **{h}** (fark {f}, standart hataların toplamı {e})."
+
+
 st.markdown(
-    "İstanbul'daki üç caddenin uydu görüntüsünü indirdik ve görüntüleri aynı ışık, renk ve keskinliğe "
-    "getirdik. Binaları yalnızca klasik görüntü işlemeyle (eşik, morfoloji, kontur) bulduk. Caddeye bakan "
-    "ilk sıra binalarda beş biçim parametresi ölçtük. Bu ölçüleri **z-skoruyla** ortak bir ölçeğe çevirip "
-    "tek bir **düzensizlik skorunda** birleştirdik.")
+    f"- En düzensiz cadde **Fevzipaşa Cd. (Karagümrük)**, en düzenli **Yıldızhan Cd. (Çağlayan)**.\n"
+    f"- {_karsilastir('kar-01', 'cag-01')}\n"
+    f"- {_karsilastir('kar-01', 'goz-01')}\n"
+    f"- {_karsilastir('goz-01', 'cag-01')}\n")
+st.caption("Fark kuralı: iki caddenin skor farkı, standart hatalarının toplamından büyükse fark güvenilir sayılır.")
 
-st.page_link("sayfalar/yeni_cadde.py", label="Başka bir caddeyi analiz et →", icon="🛰️")
-
-# --- Sonuç -----------------------------------------------------------------
-st.header("Sonuç", divider="gray")
-sk = o.skor_sokak().set_index("sokak_id")
-zs = o.z_ozet().query("parametre == 'skor'").set_index("sokak_id")
-kol = st.columns(3)
-for k, sid in zip(kol, ["kar-01", "goz-01", "cag-01"]):
-    c = o.CADDELER[sid]
-    with k:
-        o.kart(f'<span class="etiket" style="background:{o.RENK[sid]}"></span>'
-               f'{int(sk.loc[sid, "sira"])}. {c["ad"]}',
-               f'{o.sayi(sk.loc[sid, "skor_ortalama"])}',
-               f'± {o.sayi(zs.loc[sid, "standart_hata"], isaret=False)} SH · {c["semt"]} · '
-               f'{int(sk.loc[sid, "n_leke"])} bina')
-st.write("")
-st.altair_chart(o.skor_grafigi(o.referans_skor_tablosu()), width="stretch")
+# ==========================================================================
+# Bu sonuca nasıl ulaştık?
+# ==========================================================================
+st.header("Bu sonuca nasıl ulaştık?", divider="gray")
 st.markdown(
-    "- **Sıfır**, üç caddenin ortalamasıdır. Skor mutlak değil, göreli bir ölçüdür. Büyük skor daha düzensiz demektir.\n"
-    "- Fevzipaşa Cd. en düzensiz, Yıldızhan Cd. en düzenli cephe dokusuna sahip. İkisi arasındaki fark "
-    "(≈ 0,42) iki standart hatanın üzerinde. Göztepe ise iki caddeden de ayrışmıyor.\n"
-    "- Herhangi bir cadde hesaptan çıkarıldığında sıralama değişmiyor.\n"
-    "- Fark büyük ölçüde **çatı yüzeyi** parametrelerinden (kenar yoğunluğu, doku) geliyor. **Plan "
-    "geometrisi** parametreleri (sıkışıklık, yönelim, şekil) caddeleri anlamlı biçimde ayırmıyor.")
+    "Her cadde için aynı yedi adımı, aynı kurallarla uyguladık. Hiçbir adımda elle seçim ya da makine öğrenmesi "
+    "yok; yalnızca derste gördüğümüz klasik görüntü işleme yöntemleri kullanıldı.\n\n"
+    "1. Caddenin uydu görüntüsünü almak\n"
+    "2. Üç görüntüyü birbirine benzetmek (ön işleme)\n"
+    "3. Görüntüde binaları bulmak\n"
+    "4. Caddeye bakan binaları seçmek\n"
+    "5. Her binada beş özellik ölçmek\n"
+    "6. Beş ölçüyü tek bir skora çevirmek\n"
+    "7. Sonucun sağlam olup olmadığını sınamak")
 
-with st.expander("📊 Parametre tablosu"):
-    zt = o.z_ozet()
-    ort = o.ortancalar()
-    satir = []
-    for p in o.PARAM:
-        r = {"Parametre": o.ETIKET[p], "Birim": o.BIRIM[p]}
-        for sid in o.CADDELER:
-            z = zt[(zt.sokak_id == sid) & (zt.parametre == p)].iloc[0]
-            r[f"{o.CADDELER[sid]['semt']} ortanca"] = round(float(ort.loc[sid, p]), 3)
-            r[f"{o.CADDELER[sid]['semt']} z (± SH)"] = f"{o.sayi(z.z_ortalama)} ± {o.sayi(z.standart_hata, isaret=False)}"
-        satir.append(r)
-    st.dataframe(pd.DataFrame(satir), hide_index=True, width="stretch")
-    st.caption("Ortanca parametrenin kendi birimindedir. z değerleri yöne göre işaretlidir: büyük z = daha "
-               "düzensiz. İki caddenin z farkı standart hatalarının toplamından küçükse fark güvenilir değildir.")
-    for p in o.PARAM:
-        st.markdown(f"**{o.ETIKET[p]}:** {o.ACIKLAMA[p]}")
+# --- Adım 1 ----------------------------------------------------------------
+adim(1, "Caddenin uydu görüntüsünü almak")
+st.markdown(
+    "**Ne yaptık?** Caddenin orta çizgisini (ekseni) OpenStreetMap'ten otomatik aldık. Eksenin iki yanındaki "
+    "50 m'lik şeridi Esri uydu haritasından 512 × 512 piksellik kareler halinde indirdik. Uzun caddelerde ilk 700 m'yi kullandık.\n\n"
+    "**Ne işimize yaradı?** Bütün karelerde bir piksel 0,45 m'ye karşılık geliyor. Böylece görüntüdeki mesafeleri "
+    "metreye çevirebildik ve üç caddeyi aynı ölçekte karşılaştırabildik. Dört köşesi aynı uydu çekiminden gelmeyen "
+    "kareleri kullanmadık, çünkü iki çekimin birleştiği yerde binalar kayık görünür.")
+sec = st.radio("Görüntüsü gösterilen cadde", SIRA, format_func=o.kisa, horizontal=True, key="cadde_sec")
+a, b = st.columns([3, 2])
+a.image(str(o.GORSEL / f"{sec}_eksenli.jpg"),
+        caption="Uydu görüntüsü. Sarı çizgi: cadde ekseni. Camgöbeği çizgiler: binaların arandığı ±30 m'lik şerit.")
+with b:
+    c = o.CADDELER[sec]
+    st.dataframe(pd.DataFrame({"Bilgi": ["Cadde", "Semt / ilçe", "Uydu", "Çekim tarihi", "Görüntü çözünürlüğü",
+                                         "Analiz edilen uzunluk", "Kare sayısı"],
+                               "Değer": [c["ad"], f'{c["semt"]} / {c["ilce"]}', c["uydu"], c["tarih"], c["coz"],
+                                         f'{c["uzunluk"]} m', f'{c["kare"]} kare'],
+                               }), hide_index=True, width="stretch")
+    st.caption("Üç cadde üç farklı uydu çekiminden geliyor. Bu farkın etkisini Adım 2'de gideriyoruz.")
 
-with st.expander("📈 Grafikler"):
-    st.subheader("Parametrelere göre z-skoru")
-    st.altair_chart(o.parametre_grafigi(o.referans_parametre_tablosu()), width="content")
-    st.subheader("Bina düzeyinde skor dağılımı")
-    st.caption("Her nokta bir cephe binası (yapı lekesi).")
-    st.altair_chart(o.dagilim_grafigi(o.referans_dagilim()), width="stretch")
+# --- Adım 2 ----------------------------------------------------------------
+kesk = rj["sokak_keskinligi"]
+sig = rj["sokak_sigma"]
+adim(2, "Üç görüntüyü birbirine benzetmek (ön işleme)")
+st.markdown(
+    "**Sorun:** Üç görüntü farklı uydudan, farklı günde, farklı ışıkta çekildi. Göztepe'nin görüntüsü diğerlerinden "
+    f"çok daha keskin (keskinlik değeri {tam(kesk['goz-01'])}; Karagümrük {tam(kesk['kar-01'])}, Çağlayan "
+    f"{tam(kesk['cag-01'])}). Bu farklar giderilmezse, ölçtüğümüz şey binalar değil kameranın kendisi olur.\n\n"
+    "**Ne yaptık?** Her görüntüye sırayla dört işlem uyguladık:\n"
+    "1. **Renk dengesi:** Gri yüzeyleri (asfalt, beton) nötr griye çektik. Böylece bir görüntüdeki sarımsı ya da "
+    "mavimsi renk kayması kalktı ve kiremit, bitki gibi renk eşikleri her caddede aynı çalıştı.\n"
+    "2. **Parlaklık eşitleme:** Üç görüntünün parlaklığını ve kontrastını ortak bir hedefe getirdik.\n"
+    "3. **Keskinlik eşitleme:** Daha keskin görüntüleri, en bulanık cadde (Karagümrük) düzeyine kadar hafifçe "
+    f"bulanıklaştırdık (Gauss filtresi; Göztepe σ = {o.sayi(sig['goz-01'], 2, False)}, Çağlayan σ = "
+    f"{o.sayi(sig['cag-01'], 2, False)} piksel). Bulanık bir görüntü keskinleştirilemediği için yön hep bu.\n"
+    "4. **Gürültü temizleme:** Ölçüm için medyan filtre (3 × 3) uygulayıp gri tona çevirdik. Bina sınırlarını "
+    "bulmak için ayrıca bilateral filtre kullandık.")
+st.markdown(
+    "**Önce ve sonra.** Aşağıdaki görseller, projenin ön işleme kodu her caddeden bir ham kareye yeniden uygulanarak "
+    "üretildi. Değişim gözle küçük görünür, çünkü amaç görüntüyü güzelleştirmek değil, üç caddeyi **aynı ayara** "
+    "getirmek. Neyin değiştiğini görünür kılmak için bir fark haritası ve bir yakın plan ekledik.")
+os_sec = st.radio("Cadde", SIRA, format_func=o.kisa, horizontal=True, key="os_sec")
+OS = o.GORSEL / "once_sonra"
+osj = json.loads((OS / "olcumler.json").read_text(encoding="utf-8"))
+k1, k2, k3 = st.columns(3)
+k1.image(str(OS / f"{os_sec}_ham.jpg"), caption="Önce: ham uydu karesi")
+k2.image(str(OS / f"{os_sec}_islenmis.jpg"), caption="Sonra: renk dengesi + parlaklık + keskinlik eşitleme")
+k3.image(str(OS / f"{os_sec}_fark.jpg"),
+         caption="Fark haritası: pikselin ne kadar değiştiği (10 kat büyütülmüş). Siyah: değişmedi, sarı: çok değişti.")
+k1, k2, k3 = st.columns(3)
+k1.image(str(OS / f"{os_sec}_yakin_ham.jpg"), caption="Yakın plan, önce (karenin ortası, 4 kat büyütülmüş)")
+k2.image(str(OS / f"{os_sec}_yakin_islenmis.jpg"), caption="Yakın plan, sonra")
+with k3:
+    m = osj[os_sec]
+    st.markdown(f"**Bu karede ne değişti?** ({m['kare']})")
+    st.dataframe(pd.DataFrame([
+        ("Gri yüzeylerdeki renk kayması", o.sayi(m["renk_kaymasi_ham"], 1, False), o.sayi(m["renk_kaymasi_isl"], 1, False)),
+        ("Gri yüzeylerin parlaklığı (0–100)", o.sayi(m["parlaklik_ham"], 1, False), o.sayi(m["parlaklik_isl"], 1, False)),
+        ("Keskinlik (hedef 677)", tam(m["keskinlik_ham"]), tam(m["keskinlik_isl"])),
+    ], columns=["Ölçüm", "Önce", "Sonra"]), hide_index=True, width="stretch")
+    st.caption(f"Bu caddeye uygulanan bulanıklaştırma: σ = {o.sayi(m['sigma'], 2, False)} piksel.")
+o.okuma(
+    "<b>Görsellerde neye bakmalı?</b><br>"
+    "• <b>Renk:</b> Ham karelerde asfalt ve beton hafif sarımsı. İşlemden sonra gri yüzeyler nötr griye "
+    "yaklaşıyor; renk kayması üç caddede de 3–6 kat azalıyor. Karagümrük ve Çağlayan'da fark haritasının her yeri "
+    "renkli olmasının sebebi bu: bütün görüntünün rengi biraz kaydırıldı.<br>"
+    f"• <b>Keskinlik:</b> Göztepe görüntüsü çok keskindi. σ = {o.sayi(sig['goz-01'], 2, False)} bulanıklaştırmadan sonra "
+    f"keskinlik {tam(osj['goz-01']['keskinlik_ham'])}'den {tam(osj['goz-01']['keskinlik_isl'])}'e indi ve diğer caddelere "
+    "yaklaştı. Göztepe'nin fark haritasında yalnızca bina kenarlarının parlaması bundan: bulanıklaştırma en çok "
+    "kenarları değiştirir. Yakın planda bu yumuşama görülebiliyor. Karagümrük'e bulanıklaştırma uygulanmadı "
+    "(σ = 0); oradaki küçük keskinlik düşüşü, parlaklık eşitlemenin kontrastı biraz azaltmasından geliyor.")
+with st.expander("Tek bir karede ön işlemenin bütün adımları"):
+    st.image(str(o.GORSEL / "2_on_isleme_adimlari.jpg"),
+             caption="Ham → renk dengesi → parlaklık eşitleme → keskinlik eşitleme → alt ortada ölçümde kullanılan gri "
+                     "görüntü, sağ altta bina sınırlarını bulmada kullanılan bilateral filtreli görüntü.")
+st.markdown("**Analizde ne değişti?** Caddenin bütün karelerinde aynı ölçümleri ön işlemeden önce ve sonra yaptık:")
+st.dataframe(ucluk({
+    "Ortalama parlaklık (0–255), önce": kar["gri_L_ham"].to_dict(),
+    "Ortalama parlaklık (0–255), sonra": kar["gri_L_islenmis"].to_dict(),
+    "Doku karışıklığı, ön işlemesiz": kar["doku_karisikligi_on_islemesiz"].to_dict(),
+    "Doku karışıklığı, ön işlemeli": kar["doku_karisikligi_tam"].to_dict(),
+    "Kenar yoğunluğu (%), ön işlemesiz": (100 * kar["kenar_yogunlugu_on_islemesiz"]).to_dict(),
+    "Kenar yoğunluğu (%), ön işlemeli": (100 * kar["kenar_yogunlugu_tam"]).to_dict(),
+}, ondalik(2)).rename(columns={"": "Ölçüm"}), hide_index=True, width="stretch")
+st.caption("Bu karşılaştırma yalnızca ön işlemenin etkisini görmek için ayrıca yapıldı. Değerler Adım 5'teki cephe "
+           "binası ortancalarından farklı hesaplandığı için onlarla birebir aynı değil.")
+dk = kar["doku_karisikligi_on_islemesiz"]
+o.okuma(
+    "<b>Ne işimize yaradı?</b> Ön işleme olmasaydı Göztepe doku karışıklığında açık ara en düzensiz cadde "
+    f"görünecekti ({o.sayi(dk['goz-01'], 2, False)}; Karagümrük {o.sayi(dk['kar-01'], 2, False)}). Bunun sebebi "
+    "binalar değil, Göztepe görüntüsünün daha keskin olmasıydı. Görüntüler eşitlendikten sonra sıra değişti ve "
+    "Karagümrük öne geçti. Parlaklık farkı da 13 birimden 1 birimin altına indi. Yani sonuçtaki farkı kamera değil, "
+    "binaların kendisi yaratıyor.")
+with st.expander("Neden bilateral filtre?"):
+    st.image(str(o.GORSEL / "5_bilateral_neden.jpg"))
+    st.markdown("Filtresiz görüntüden çıkan çatı maskesi delikli ve kumlu (solda). Gauss filtresi gürültüyü siliyor "
+                "ama bina sınırlarını da yayıyor, binalar birbirine taşıyor (ortada). Bilateral filtre düz yüzeyleri "
+                "yumuşatırken keskin sınırları koruyor; maske dolu ve sınır net (sağda).")
 
-with st.expander("🖼️ İşlenmiş görüntüler"):
-    sec = st.radio("Cadde", list(o.CADDELER), format_func=o.kisa, horizontal=True)
-    a, b = st.columns(2)
-    a.image(str(o.GORSEL / f"{sec}_eksenli.jpg"),
-            caption="Uydu mozaiği. Sarı: cadde ekseni (OSM), camgöbeği: ±30 m cephe arama sınırı.")
-    b.image(str(o.GORSEL / f"{sec}_tespit.jpg"),
-            caption="Bina tespiti. Yeşil: ölçüme giren cephe binası, turuncu: bitişik grup (>500 m²), gri: diğer lekeler.")
-    st.divider()
-    st.markdown("**Görüntü işleme adımları**")
-    for ad, yazi in [
-        ("1_on_isleme_caddeler", "Üç caddenin ham görüntüsü (üstte) ve ön işlemeden sonraki hali (altta)."),
-        ("2_on_isleme_adimlari", "Tek karede ön işleme: ham → renk dengesi → normalizasyon → ölçüm ve maske görüntüsü."),
-        ("5_bilateral_neden", "Neden bilateral? Filtresiz maske delikli, Gauss'ta taşıyor, bilateral'de dolu ve sınırı net."),
-        ("3_bina_tespiti_adimlari", "Bina tespiti: renk eşikleri → çatı maskesi → morfoloji → kontur → cephe seçimi."),
-        ("4_islemesiz_tespit", "Ham görüntüye doğrudan eşik (solda) ve tam yöntem (sağda)."),
-        ("6_cephe_isinlari", "Cephe seçimi: eksenden dik ışınlar; 30 m içinde ilk çarpılan leke cephe binasıdır.")]:
-        st.image(str(o.GORSEL / f"{ad}.jpg"), caption=yazi)
+# --- Adım 3 ----------------------------------------------------------------
+adim(3, "Görüntüde binaları bulmak")
+st.markdown(
+    "**Ne yaptık?**\n"
+    "1. **Renk eşikleri:** Her pikseli rengine göre ayırdık. Turuncu tonları kiremit çatı, yeşili belirgin olanlar "
+    "bitki (ExG indeksi), çok koyu olanlar gölge, kalan açık gri alanlar gri beton çatı (Otsu eşiği) oldu.\n"
+    "2. **Çatı maskesi:** Kiremit ve gri çatı piksellerini beyaz, geri kalanını siyah yaptık.\n"
+    "3. **Morfoloji:** *Açma* işlemiyle tek tük beyaz noktaları sildik, *kapama* işlemiyle çatıların içindeki "
+    "delikleri doldurduk. 200 pikselden (yaklaşık 40 m²) küçük parçaları attık.\n"
+    "4. **Kontur:** Kalan her beyaz parçanın dış sınırını çizdik. Her parça bir **yapı lekesi** oldu.")
+st.image(str(o.GORSEL / "3_bina_tespiti_adimlari.jpg"),
+         caption="Renk eşikleri (turuncu: kiremit, açık gri: gri çatı, yeşil: bitki, mavi: gölge) → ham çatı maskesi → "
+                 "morfolojiden sonra → kontur (sarı) → cephe seçimi.")
+st.markdown("**Ne değişti?** Her adımdan sonra görüntüde kaç ayrı parça kaldığını saydık:")
+st.dataframe(ucluk({
+    "Ham görüntüye doğrudan eşik": kar["parca_islemesiz"].to_dict(),
+    "Ön işleme sonrası, morfolojiden önce": kar["parca_morfolojisiz"].to_dict(),
+    "Tam yöntem (morfoloji dahil): yapı lekesi": kar["leke_tam"].to_dict(),
+}, tam).rename(columns={"": "Aşama"}), hide_index=True, width="stretch")
+a, b = st.columns([3, 2])
+a.image(str(o.GORSEL / "4_islemesiz_tespit.jpg"),
+        caption="Aynı kare. Solda ham görüntüye doğrudan eşik: 304 parça. Sağda tam yöntem: 52 yapı lekesi.")
+b.markdown(
+    "**Ne işimize yaradı?** Doğrudan eşik binlerce küçük, anlamsız parça veriyor; bunlarla bina başına ölçüm "
+    "yapılamaz. Ön işleme ve morfolojiden sonra parçalar bina büyüklüğüne geldi.\n\n"
+    "**Not:** Bitişik binalar görüntüde tek parça göründüğü için ayrılamıyor. Bu yüzden ölçüm birimi tek bina "
+    "değil yapı lekesi. 500 m²'den büyük lekeleri bitişik grup olarak işaretledik.")
 
-# --- Veri ve yöntem -------------------------------------------------------
-st.header("Veri", divider="gray")
+# --- Adım 4 ----------------------------------------------------------------
+adim(4, "Caddeye bakan binaları seçmek")
+st.markdown(
+    "**Neden?** Arka sokaklardaki binalar caddeyi değil, mahallenin içini temsil eder. Caddeleri karşılaştırmak için "
+    "yalnızca caddeye bakan ilk sıradaki binaları (cephe binalarını) ölçtük.\n\n"
+    "**Ne yaptık?**\n"
+    "1. Kareler birbirinin üstüne biniyor. Aynı binayı iki kez saymamak için her lekeyi yalnızca bir kareye saydık.\n"
+    "2. Cadde ekseni boyunca, iki yana doğru, eksene dik ışınlar gönderdik (yaklaşık her metrede bir).\n"
+    "3. Bir ışının 30 m içinde ilk çarptığı leke **cephe binası** oldu. Işın 30 m içinde hiçbir şeye çarpmazsa o "
+    "noktada cephe binası yok sayıldı.")
+a, b = st.columns(2)
+a.image(str(o.GORSEL / "6_cephe_isinlari.jpg"),
+        caption="Yeşil ışın binaya çarptı, o bina cephe binası. Turuncu ışın 30 m içinde bina bulamadı. Gri sınırlı "
+                "binalar arkada kaldı, ölçülmedi.")
+b.image(str(o.GORSEL / f"{sec}_tespit.jpg"),
+        caption=f"{o.kisa(sec)}: yeşil ölçülen cephe binası, turuncu bitişik grup, gri ölçülmeyen lekeler. "
+                "Cadde Adım 1'deki seçimle değişir.")
+st.markdown("**Ne değişti?** Bulunan lekelerden ölçüme girenlere kadar:")
+st.dataframe(ucluk({
+    "Bulunan yapı lekesi": kar["leke_tam"].to_dict(),
+    "Tekrarlar çıkarıldıktan sonra": kar["leke_sayilan"].to_dict(),
+    "Cephe binası (ölçüme giren)": kar["leke_cephe"].to_dict(),
+}, tam).rename(columns={"": "Aşama"}), hide_index=True, width="stretch")
+st.caption("Çağlayan'da sayının düşük olmasının sebebi, Yıldızhan Cd.'nin batı yakasının park olması.")
+
+# --- Adım 5 ----------------------------------------------------------------
+adim(5, "Her binada beş özellik ölçmek")
+st.markdown(
+    "Her cephe binasında, düzensizliğin farklı bir yönünü yakalayan beş özellik ölçtük. İlk üçü binanın planına "
+    "(yerleşimi, yönü, şekli), son ikisi çatı yüzeyine bakıyor.")
+YONTEM = {
+    "sikisiklik": "Mesafe dönüşümü: leke sınırından en yakın başka lekenin sınırına uzaklık.",
+    "kenar_yogunlugu": "Canny kenar bulucu; leke içindeki kenar piksellerinin leke alanına oranı.",
+    "yonelim_sapmasi": "Lekeyi saran en küçük dikdörtgenin açısı; karedeki baskın açıdan farkı (0–45°).",
+    "doku_karisikligi": "GLCM kontrastı: yaklaşık 7 m'lik pencerelerde komşu piksellerin parlaklık farkı.",
+    "sekil_duzeni": "Leke alanı ÷ lekeyi saran en küçük dikdörtgenin alanı.",
+}
+ort = o.ortancalar()
 st.dataframe(pd.DataFrame([{
-    "Cadde": c["ad"], "Semt": c["semt"], "Uydu": c["uydu"], "Çekim": c["tarih"], "Kaynak çözünürlük": c["coz"],
-    "Uzunluk (m)": c["uzunluk"], "Kare": c["kare"], "Cephe binası": c["bina"]} for c in o.CADDELER.values()]),
+    "Özellik": o.ETIKET[p], "Ne ölçer": o.NE_OLCER[p], "Nasıl hesaplandı": YONTEM[p], "Birim": o.BIRIM[p],
+    "Düzensiz sayılan": f"{o.YON[p]}",
+    **{SEMT[s]: o.deger(p, ort.loc[s, p]) for s in SIRA}} for p in o.PARAM]),
     hide_index=True, width="stretch")
-st.caption("Kareler 512 × 512 piksel, 0,45 m/piksel ölçeğinde. Her karenin dört köşesi aynı uydu çekiminden geliyor.")
+o.okuma(
+    "<b>Tablo nasıl okunur:</b> Son üç sütun, o caddedeki cephe binalarının ortanca değeridir (binaların yarısı bunun "
+    "altında, yarısı üstünde). Örneğin Karagümrük'te bir binanın en yakın komşusuna uzaklığı ortalama olarak 3,1 m.<br>"
+    "<b>Sorun:</b> Bu beş ölçünün birimi farklı (metre, yüzde, derece). Bunları doğrudan toplayıp tek bir skor "
+    "elde edemeyiz. Bir sonraki adım bu sorunu çözüyor.")
 
-st.header("Yöntem", divider="gray")
-st.dataframe(pd.DataFrame([
-    ("1. Kare indirme", "Cadde ekseni OpenStreetMap'ten otomatik alınır. Eksenin iki yanındaki 50 m'lik şerit Esri'den kare kare indirilir.", "–"),
-    ("2. Ön işleme", "Renk dengesi, gri yüzey normalizasyonu, caddeler arası keskinlik eşitleme (Gauss σ), medyan 3×3", "2, 4, 5"),
-    ("3. Bina tespiti", "ExG ile bitki, V eşiğiyle gölge, ton eşiğiyle kiremit, Otsu ile gri çatı; açma-kapama ve kontur", "2, 4, 5, 6"),
-    ("4. Cephe seçimi", "Eksenden iki yana dik ışınlar; 30 m içinde ilk çarpılan leke cephe binasıdır", "6"),
-    ("5. Parametreler", "Sıkışıklık, kenar yoğunluğu (Canny), yönelim sapması, doku karışıklığı (GLCM), şekil düzeni", "6, 7"),
-    ("6. Skor", "Bina düzeyinde z-skoru, korelasyona dayalı ağırlıklarla bileşik skor, cadde ortalaması", "8, 9"),
-    ("7. Sağlamlık", "Bir cadde dışarıda bırakılarak sıralama kontrolü; bozuk ve farklı girdilerle 8 test", "–"),
-], columns=["Adım", "Ne yapılıyor", "Hafta"]), hide_index=True, width="stretch")
-st.caption("Yalnızca klasik görüntü işleme kullanıldı; makine öğrenmesi ya da CNN yok.")
+# --- Adım 6 ----------------------------------------------------------------
+adim(6, "Beş ölçüyü tek bir skora çevirmek")
+n_ref = rj["skor"]["n_leke"]
+st.markdown(
+    "**1. Ortak birime çevirme (z-skoru).** Üç caddedeki bütün cephe binalarının "
+    f"({n_ref} bina) her özellik için ortalamasını ve standart sapmasını hesapladık. Sonra her binanın değerini şu "
+    "formülle çevirdik:\n\n"
+    "> z = (binanın değeri − ortalama) ÷ standart sapma\n\n"
+    "Böylece her ölçü \"ortalamadan kaç standart sapma uzakta\" sorusunun cevabına dönüştü ve birimsiz hale geldi. "
+    "Küçüldükçe düzensiz sayılan özelliklerde (sıkışıklık, şekil düzeni) işareti ters çevirdik; böylece hepsinde "
+    "**artı = daha düzensiz** oldu.\n\n"
+    "**2. Ağırlık.** Bazı özellikler birbirine benzer bilgi taşıyor (örneğin kenar yoğunluğu ile doku). Aynı bilgiyi "
+    "iki kez saymamak için, diğerleriyle ne kadar örtüştüğüne göre her özelliğe bir ağırlık verdik: çok örtüşenin "
+    "ağırlığı az.\n\n"
+    "**3. Bina skoru ve cadde skoru.** Binanın beş z değerinin ağırlıklı ortalaması **bina skoru**, caddedeki bütün "
+    "binaların ortalaması **cadde skoru** oldu. Standart hata = binaların standart sapması ÷ √(bina sayısı).\n\n"
+    "Bu sabitler (ortalamalar, sapmalar, ağırlıklar) bir kez hesaplanıp donduruldu. Yeni bir cadde analiz "
+    "edildiğinde aynı sabitler kullanılıyor, üç caddenin sonucu değişmiyor.")
 
-with st.expander("Sınırlılıklar"):
+# Gerçek bir binayla örnek: Karagümrük'te beş parametresi de ölçülmüş, skoru cadde ortalamasına en yakın bina
+b_all = o.skor_leke()
+kb = b_all[(b_all.sokak_id == "kar-01")].dropna(subset=o.PARAM)
+ornek = kb.iloc[(kb["skor"] - ref.loc["kar-01", "skor"]).abs().argsort().iloc[0]]
+pr = rj["skor"]["parametreler"]
+satir = []
+for p in o.PARAM:
+    z = pr[p]["yon"] * (ornek[p] - pr[p]["ort"]) / pr[p]["sapma"]
+    satir.append({"Özellik": o.ETIKET[p], "Bu binada": o.deger(p, ornek[p]),
+                  f"{n_ref} binanın ortalaması": o.deger(p, pr[p]["ort"]),
+                  "Standart sapma": o.deger(p, pr[p]["sapma"]),
+                  "z": o.sayi(z), "Ağırlık": f"%{100 * pr[p]['agirlik']:.0f}",
+                  "Katkı (z × ağırlık)": o.sayi(z * pr[p]["agirlik"])})
+with st.expander("Örnek: Karagümrük'teki bir binanın skoru adım adım", expanded=True):
+    st.dataframe(pd.DataFrame(satir), hide_index=True, width="stretch")
+    zs = pr["sikisiklik"]["yon"] * (ornek["sikisiklik"] - pr["sikisiklik"]["ort"]) / pr["sikisiklik"]["sapma"]
+    kisa_mi = ornek["sikisiklik"] < pr["sikisiklik"]["ort"]
     st.markdown(
-        "- Eşik ve morfoloji bitişik binaları ayıramaz, bu yüzden ölçüm birimi bina değil **yapı lekesi**dir. "
-        "Bitişik leke oranları: Göztepe %69, Çağlayan %65, Karagümrük %41.\n"
-        "- Gri beton çatıların rengi asfalta ve kaldırıma yakındır; bunların bir kısmı bina sayılmış olabilir.\n"
-        "- Üç cadde üç ayrı uydu çekiminden geliyor. Keskinlik eşitleme bu farkı yalnızca yaklaşık olarak giderir.\n"
-        "- Yıldızhan Cd.'nin batı yakası park olduğu için Çağlayan değeri 17 binaya dayanıyor.\n"
-        "- Göztepe'deki yüksek apartmanlar eğik çekildiği için çatıları zemindeki yerinden kaymış görünür.")
+        f"Katkıların toplamı bu binanın skoru: **{o.sayi(ornek['skor'])} standart sapma**.\n\n"
+        f"Örneğin bu binanın komşusuna uzaklığı {o.deger('sikisiklik', ornek['sikisiklik'])}, ortalamadan "
+        f"({o.deger('sikisiklik', pr['sikisiklik']['ort'])}) {'kısa' if kisa_mi else 'uzun'}. "
+        + ("Kısa mesafe daha sıkışık, yani daha düzensiz demek; bu yüzden z değeri artı "
+           if kisa_mi else "Uzun mesafe daha seyrek, yani daha düzenli demek; bu yüzden z değeri eksi ")
+        + f"({o.sayi(zs)}).\n\n"
+        f"Karagümrük'teki {int(ref.loc['kar-01', 'n'])} binanın skorlarının ortalaması caddenin skoru: "
+        f"**{o.sayi(ref.loc['kar-01', 'skor'])}**.")
 
+st.markdown("**Farkı hangi özellik yarattı?** Her özelliğin cadde ortalamasını ayrı ayrı çizdik:")
+pt = o.referans_parametre_tablosu()
+st.altair_chart(o.katki_grafigi(pt), width="stretch")
+o.okuma(
+    "<b>Nasıl okunur:</b> Her satır bir özellik, her renk bir cadde. Çubuk sağa uzanıyorsa cadde o özellikte "
+    "ortalamadan daha düzensiz, sola uzanıyorsa daha düzenli. İnce siyah çizgi ± 1 standart hata.<br>"
+    "<b>Ne gösteriyor:</b> Karagümrük'ü öne çıkaran fark en çok çatı yüzeyinden geliyor: kenar yoğunluğu ve doku "
+    "karışıklığı en yüksek. Karagümrük'te çatılar küçük ve kırma kiremitli; mahya, baca ve teras parçaları çok kenar "
+    "üretiyor. Çağlayan bu ikisinde en düzenli. Şekil düzeninde sıra tersine dönüyor: Çağlayan'daki lekeler daha az "
+    "dikdörtgen. Yönelim sapmasında ve sıkışıklıkta caddeler arasında güvenilir bir fark yok.")
+with st.expander("Grafikteki sayılar"):
+    st.dataframe(o.z_tablosu(pt), hide_index=True, width="stretch")
+    st.caption("z ortalaması ± standart hata, birim: standart sapma. Artı = daha düzensiz.")
+
+# --- Adım 7 ----------------------------------------------------------------
+adim(7, "Sonucun sağlam olup olmadığını sınamak")
+st.markdown(
+    "**Soru:** Skorun ölçeği üç caddeden birlikte hesaplandı. Caddelerden biri ölçeği tek başına çarpıtıyor olabilir mi?\n\n"
+    "**Ne yaptık?** Her seferinde bir caddeyi dışarıda bıraktık, ölçeği kalan iki caddeden yeniden hesapladık ve "
+    "dışarıda bırakılan caddeyi yeni gelmiş bir cadde gibi skorladık.")
+db = o.disarida_birakma()
+st.dataframe(pd.DataFrame([{
+    "Dışarıda bırakılan cadde": o.kisa(s),
+    "Skor (üç caddeyle)": o.sayi(db.loc[s, "skor_tam"]),
+    "Skor (dışarıda bırakılınca)": o.sayi(db.loc[s, "skor_disarida"]),
+    "Sıra": f'{int(db.loc[s, "sira_tam"])}. → {int(db.loc[s, "sira_disarida"])}.',
+    "Sıralama aynı mı?": "Evet" if db.loc[s, "siralama_ayni"] else "Hayır"} for s in SIRA]),
+    hide_index=True, width="stretch")
+o.okuma(
+    "<b>Ne işimize yaradı?</b> Skorlar biraz kaydı ama üç denemede de sıralama aynı kaldı: Karagümrük > Göztepe > "
+    "Çağlayan. Sonuç tek bir caddenin etkisine bağlı değil. Ayrıca bozuk ve farklı girdilerle 8 test daha yapıldı.")
+
+st.page_link("sayfalar/yeni_cadde.py", label="Başka bir caddeyi aynı yöntemle analiz et →")
 st.markdown(f'<div class="atif">{o.ATIF}</div>', unsafe_allow_html=True)
