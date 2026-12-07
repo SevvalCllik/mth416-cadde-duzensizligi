@@ -5,9 +5,9 @@ Bir kare okunamaz ya da kalite kapisından geçemezse yalnızca o kare
 hücre "hata" olur; diğer parametreler ve kareler çalışmaya devam eder.
 
 Kullanım:
-    python -m src.analiz                          # manifest'teki tüm kareler
-    python -m src.analiz --sokak goz-01           # tek sokak
-    python -m src.analiz --gorsel a.png b.png     # tek tek görseller (her biri ayrı)
+    python -m src.analysis                          # manifest'teki tüm kareler
+    python -m src.analysis --sokak goz-01           # tek sokak
+    python -m src.analysis --gorsel a.png b.png     # tek tek görseller (her biri ayrı)
 
 Çıktılar (output/sonuc/):
     binalar.csv   leke düzeyi: her lekenin 5 parametresi + sayıldı/kesik/bitişik
@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 
 import config
-from src import detect, metrics, preprocess, sokak, veri
+from src import detect, metrics, preprocess, street as sokak, data_io as veri
 
 PARAM = list(config.PARAMETRELER)
 

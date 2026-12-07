@@ -12,8 +12,8 @@ Kural (her sokağa aynı):
   3. Zincirin başvuru noktasına en yakın yeri ortada kalacak şekilde
      uzunluk_m'lik kesim alınır ve 'cizgi' olarak yazılır.
 
-    python tools/osm_cizgi.py                    # Overpass'tan çeker, streets.json'ı günceller
-    python tools/osm_cizgi.py --osm kayit.json   # önceden kaydedilmiş Overpass yanıtıyla
+    python tools/osm_line.py                    # Overpass'tan çeker, streets.json'ı günceller
+    python tools/osm_line.py --osm kayit.json   # önceden kaydedilmiş Overpass yanıtıyla
 """
 import argparse
 import json
@@ -150,7 +150,7 @@ def main():
         print(f"[{s['id']}] {not_}")
         if cizgi:
             s["cizgi"] = cizgi
-            s["cizgi_kaynagi"] = f"OpenStreetMap, tools/osm_cizgi.py ({not_})"
+            s["cizgi_kaynagi"] = f"OpenStreetMap, tools/osm_line.py ({not_})"
     config.SOKAKLAR.write_text(json.dumps(veri, ensure_ascii=False, indent=2), encoding="utf-8")
 
 

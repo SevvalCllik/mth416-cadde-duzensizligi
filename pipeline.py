@@ -2,11 +2,11 @@
 
   1. Cadde adı + ilçe -> OpenStreetMap'te arama (Overpass)
   2. Eksen: aynı addaki yol parçalarının en uzun zinciri, bölünmüş yolda iki
-     şeridin ortası (tools/osm_cizgi.py), caddenin ilk 700 m'si
+     şeridin ortası (tools/osm_line.py), caddenin ilk 700 m'si
   3. Kareler: eksenin iki yanındaki 50 m'lik şeridi kaplayan 512x512 kareler,
      0,45 m/piksel, Esri World Imagery (tools/fetch_esri.py); dikiş kontrolü
-  4. Analiz: src.analiz.calistir (ön işleme, bina tespiti, cephe, 5 parametre)
-  5. Skor: dondurulmuş referansla (veri/referans.json) z-skoru ve bileşik skor
+  4. Analiz: src.analysis.calistir (ön işleme, bina tespiti, cephe, 5 parametre)
+  5. Skor: dondurulmuş referansla (data/reference.json) z-skoru ve bileşik skor
 
 Referans değişmez: üç caddenin sonuçları ve sabitleri olduğu gibi kalır.
 """
@@ -28,15 +28,15 @@ import pandas as pd
 import requests
 
 KOK = Path(__file__).resolve().parent
-sys.path.insert(0, str(KOK / "cekirdek"))
-sys.path.insert(0, str(KOK / "cekirdek" / "tools"))
+sys.path.insert(0, str(KOK / "core"))
+sys.path.insert(0, str(KOK / "core" / "tools"))
 
 import config  # noqa: E402
-from src import analiz, detect, preprocess, score, sokak, veri  # noqa: E402
+from src import analysis as analiz, detect, preprocess, score, street as sokak, data_io as veri  # noqa: E402
 import fetch_esri  # noqa: E402
-import osm_cizgi  # noqa: E402
+import osm_line as osm_cizgi  # noqa: E402
 
-REFERANS = KOK / "veri" / "referans.json"
+REFERANS = KOK / "data" / "reference.json"
 PARAM = list(config.PARAMETRELER)
 UZUNLUK_M = 700
 AZ_BINA = 20                      # bunun altında "güvenilirliği düşük" uyarısı
@@ -46,8 +46,8 @@ OVERPASS = ["https://overpass-api.de/api/interpreter",
             "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
             "https://overpass.kumi.systems/api/interpreter"]
 BASLIK = {"User-Agent": "mth416-ders-projesi-web/1.0"}
-ILCE_BILGI = json.loads((KOK / "veri" / "ilceler.json").read_text(encoding="utf-8"))
-OSM_YEREL = KOK / "veri" / "osm"
+ILCE_BILGI = json.loads((KOK / "data" / "districts.json").read_text(encoding="utf-8"))
+OSM_YEREL = KOK / "data" / "osm"
 # İstanbul il sınırını kabaca kapsayan kutu (güney, batı, kuzey, doğu)
 ISTANBUL_KUTU = (40.80, 27.95, 41.60, 29.95)
 
@@ -114,7 +114,7 @@ def _katla(s: str) -> str:
 
 @lru_cache(maxsize=8)
 def yerel_yollar(ilce: str) -> Optional[Dict[str, list]]:
-    """veri/osm/ içindeki ilçe yolları (araclar/osm_indir.py ile bir kez indirildi)."""
+    """data/osm/ içindeki ilçe yolları (scripts/download_osm.py ile bir kez indirildi)."""
     f = OSM_YEREL / f"{ILCE_BILGI[ilce]['rel']}.json.gz"
     if not f.exists():
         return None

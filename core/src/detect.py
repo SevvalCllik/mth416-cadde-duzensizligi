@@ -24,7 +24,7 @@ import cv2
 import numpy as np
 
 import config
-from src import veri
+from src import data_io as veri
 
 
 @dataclass

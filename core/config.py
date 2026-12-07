@@ -5,7 +5,7 @@ ayarlanması gerekenler "AYAR" notuyla işaretlendi. Bir eşik değiştiğinde
 referans dosyası yeniden kalibre edilmelidir (python -m src.preprocess --kalibre).
 
 Veri ve çıktı klasörleri ortam değişkeniyle değiştirilebilir:
-    MAT416_VERI=/yol/veri  MAT416_CIKTI=/yol/cikti  python -m src.analiz
+    MAT416_VERI=/yol/veri  MAT416_CIKTI=/yol/cikti  python -m src.analysis
 (testler ve sentetik deneme bunu kullanır).
 """
 import os

@@ -91,13 +91,13 @@ streamlit run app.py
 
 | Adım | Ne yapılıyor | Kural |
 |---|---|---|
-| Cadde ekseni | OpenStreetMap'te ilçe sınırı içinde bu addaki bütün yol parçaları; en uzun zincir, bölünmüş yolda iki şeridin ortası | Projedeki `tools/osm_cizgi.py` |
+| Cadde ekseni | OpenStreetMap'te ilçe sınırı içinde bu addaki bütün yol parçaları; en uzun zincir, bölünmüş yolda iki şeridin ortası | Projedeki `core/tools/osm_line.py` |
 | Uzunluk | Caddenin ilk 700 m'si (kuzey-güney yolda kuzey ucundan, doğu-batı yolda batı ucundan) | Kapsam kararı |
-| Kareler | Eksenin iki yanındaki 50 m'lik şerit, 512×512 piksel, 0,45 m/piksel, Esri World Imagery | Projedeki `tools/fetch_esri.py` |
+| Kareler | Eksenin iki yanındaki 50 m'lik şerit, 512×512 piksel, 0,45 m/piksel, Esri World Imagery | Projedeki `core/tools/fetch_esri.py` |
 | Dikiş | Dört köşesi aynı uydu çekiminden gelmeyen kare dışarıda bırakılır, kalanlarla devam edilir | Proje kuralı |
 | Keskinlik | Hedefin (677) %85'inin altındaysa cadde reddedilir; %85–100 arasında uyarıyla hesaplanır | Proje kuralı (`KESKINLIK_TOLERANS`) |
-| Analiz | Ön işleme, bina tespiti, cephe seçimi, beş parametre | Projedeki `src/` (değiştirilmeden) |
-| Skor | `veri/referans.json` içindeki dondurulmuş ortalama, sapma ve ağırlıklarla z-skoru | Üç caddenin sonucu değişmez |
+| Analiz | Ön işleme, bina tespiti, cephe seçimi, beş parametre | Projedeki `core/src/` |
+| Skor | `data/reference.json` içindeki dondurulmuş ortalama, sapma ve ağırlıklarla z-skoru | Üç caddenin sonucu değişmez |
 | Uyarı | 20'den az cephe binası varsa "güvenilirliği düşük" | Kapsam kararı |
 
 Doğrulama: bu hat, projenin üç caddesinde projeyle birebir aynı skorları veriyor
@@ -108,13 +108,14 @@ Doğrulama: bu hat, projenin üç caddesinde projeyle birebir aynı skorları ve
 | Yol | İçerik |
 |---|---|
 | `app.py` | Giriş noktası (iki sayfa) |
-| `sayfalar/` | Proje sayfası ve yeni cadde sayfası |
-| `hat.py` | Yeni cadde analiz hattı |
-| `ortak.py` | Ortak veri ve grafikler |
-| `cekirdek/` | Projenin `1_kod/` klasöründen kopyalanan kod (`config.py`, `src/`, iki araç) |
-| `veri/` | Dondurulmuş referans, sonuç tabloları, görseller, ilçeler |
-| `veri/osm/` | İlçelerdeki adlı yollar (arama sunucuya bağlı kalmasın diye bir kez indirildi) |
-| `araclar/` | Bir kez çalıştırılan yardımcı betikler: `osm_indir.py` (ilçe yollarını indirir), `once_sonra_uret.py` (önce/sonra görsellerini üretir) |
+| `views/` | Sayfalar: `three_streets.py` (üç cadde), `new_street.py` (yeni cadde analizi) |
+| `pipeline.py` | Yeni cadde analiz hattı (eksen, kareler, analiz, skor) |
+| `shared.py` | Sayfaların ortak verisi, metinleri ve grafikleri |
+| `core/` | Projenin analiz kodu: ön işleme, bina tespiti, cephe seçimi, beş parametre, skor |
+| `data/` | Dondurulmuş referans (`reference.json`), sonuç tabloları, ilçe listesi |
+| `data/images/` | Sitede gösterilen görseller; `before_after/` ön işlemenin önce/sonra görselleri |
+| `data/osm/` | İlçelerdeki adlı yollar (arama sunucuya bağlı kalmasın diye bir kez indirildi) |
+| `scripts/` | Bir kez çalıştırılan yardımcı betikler: `download_osm.py`, `make_before_after.py` |
 
 Görüntü: Esri World Imagery (Esri, Vantor, Earthstar Geographics ve GIS Kullanıcı Topluluğu).
 Yol geometrisi: © OpenStreetMap katkıcıları (ODbL).

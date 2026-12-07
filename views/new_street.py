@@ -8,8 +8,8 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
-import hat
-import ortak as o
+import pipeline as hat
+import shared as o
 
 o.stil()
 
@@ -142,20 +142,20 @@ o.okuma(
     "<b>Birim:</b> standart sapma. Örneğin +0,30, bu caddedeki binaların üç caddenin ortalamasından 0,30 standart "
     "sapma daha düzensiz olduğu anlamına gelir.")
 
-# Üç caddeyle karşılaştırma: projedeki kural (fark < SH toplamı ise "fark yok")
+# Üç caddeyle karşılaştırma: fark güven sınırından küçükse "fark yok"
 satirlar = []
 for r in ref.itertuples():
     fark = oz["skor"] - r.skor
-    esik = (oz.get("skor_sh") or 0) + r.sh
+    esik = o.fark_esigi(oz.get("skor_sh"), r.sh)
     hukum = o.fark_hukmu(oz["skor"], oz.get("skor_sh"), r.skor, r.sh)
     if hukum == "fark yok":
-        metin = f"güvenilir bir fark yok (fark {o.sayi(abs(fark), isaret=False)} < SH toplamı {o.sayi(esik, isaret=False)})"
+        metin = f"güvenilir bir fark yok (fark {o.sayi(abs(fark), isaret=False)} < güven sınırı {o.sayi(esik, isaret=False)})"
     else:
-        metin = f"yeni cadde **{hukum}** (fark {o.sayi(abs(fark), isaret=False)} > SH toplamı {o.sayi(esik, isaret=False)})"
+        metin = f"yeni cadde **{hukum}** (fark {o.sayi(abs(fark), isaret=False)} > güven sınırı {o.sayi(esik, isaret=False)})"
     satirlar.append(f"- {r.cadde}: {metin}")
 st.markdown("**Ne gösteriyor?**")
 st.markdown("\n".join(satirlar))
-st.caption("Kural: iki caddenin skor farkı, standart hatalarının toplamından küçükse fark güvenilir sayılmaz.")
+st.caption("Kural: iki caddenin skor farkı güven sınırından (farkın standart hatasının iki katı) küçükse fark güvenilir sayılmaz.")
 
 with st.expander("Veri bilgisi"):
     bilgi = {

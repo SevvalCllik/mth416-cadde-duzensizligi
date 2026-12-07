@@ -8,8 +8,8 @@ import pandas as pd
 import streamlit as st
 
 KOK = Path(__file__).resolve().parent
-VERI = KOK / "veri"
-GORSEL = VERI / "gorseller"
+VERI = KOK / "data"
+GORSEL = VERI / "images"
 
 PARAM = ["sikisiklik", "kenar_yogunlugu", "yonelim_sapmasi", "doku_karisikligi", "sekil_duzeni"]
 ETIKET = {"sikisiklik": "Sıkışıklık", "kenar_yogunlugu": "Kenar yoğunluğu",
@@ -57,7 +57,7 @@ TERIMLER = """
 | **Standart sapma** | Binalar arasındaki tipik farklılık. Skorların birimi budur. |
 | **Bileşik skor** | Beş parametrenin z-skorlarının ağırlıklı ortalaması. 0 = ortalama, artı = daha düzensiz, eksi = daha düzenli. |
 | **Standart hata (SH)** | Cadde ortalamasının ne kadar güvenilir olduğu. Küçükse sonuç sağlamdır. |
-| **Fark kuralı** | İki caddenin skor farkı, standart hatalarının toplamından küçükse "fark yok" denir. |
+| **Fark kuralı** | İki caddenin skor farkı, farkın standart hatasının iki katından küçükse "güvenilir fark yok" denir. |
 """
 
 
@@ -68,17 +68,17 @@ def kisa(sid: str) -> str:
 
 @st.cache_data
 def skor_sokak() -> pd.DataFrame:
-    return pd.read_csv(VERI / "skor_sokak.csv")
+    return pd.read_csv(VERI / "street_scores.csv")
 
 
 @st.cache_data
 def z_ozet() -> pd.DataFrame:
-    return pd.read_csv(VERI / "z_skor_ozet.csv")
+    return pd.read_csv(VERI / "zscore_summary.csv")
 
 
 @st.cache_data
 def skor_leke() -> pd.DataFrame:
-    b = pd.read_csv(VERI / "skor_leke.csv")
+    b = pd.read_csv(VERI / "building_scores.csv")
     return b[b["olcume_giren"].astype(bool)].dropna(subset=["skor"])
 
 
@@ -90,17 +90,17 @@ def ortancalar() -> pd.DataFrame:
 
 @st.cache_data
 def referans() -> dict:
-    return json.loads((VERI / "referans.json").read_text(encoding="utf-8"))
+    return json.loads((VERI / "reference.json").read_text(encoding="utf-8"))
 
 
 @st.cache_data
 def karsilastirma() -> pd.DataFrame:
-    return pd.read_csv(VERI / "karsilastirma.csv").set_index("sokak_id")
+    return pd.read_csv(VERI / "preprocessing_effect.csv").set_index("sokak_id")
 
 
 @st.cache_data
 def disarida_birakma() -> pd.DataFrame:
-    return pd.read_csv(VERI / "disarida_birakma.csv").set_index("disarida_sokak")
+    return pd.read_csv(VERI / "leave_one_out.csv").set_index("disarida_sokak")
 
 
 def agirliklar() -> dict:
@@ -170,9 +170,14 @@ def ayrilma(ad: str) -> str:
     return f"{ad}'{'t' if sert else 'd'}{'e' if ince else 'a'}n"
 
 
+def fark_esigi(sh_a: float, sh_b: float) -> float:
+    """Güven sınırı: farkın standart hatasının iki katı, 2 × √(SH₁² + SH₂²)."""
+    return 2 * float(np.hypot(sh_a or 0, sh_b or 0))
+
+
 def fark_hukmu(a: float, sh_a: float, b: float, sh_b: float) -> str:
-    """Projedeki kural: |fark| < SH toplamı ise fark yok."""
-    esik = (sh_a or 0) + (sh_b or 0)
+    """Fark, güven sınırından küçükse "fark yok"."""
+    esik = fark_esigi(sh_a, sh_b)
     if np.isfinite(esik) and abs(a - b) < esik:
         return "fark yok"
     return "daha düzensiz" if a > b else "daha düzenli"

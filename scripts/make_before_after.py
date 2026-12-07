@@ -1,17 +1,17 @@
-"""Proje sayfasındaki ön işleme önce/sonra görsellerini üretir (veri/gorseller/once_sonra/).
+"""Proje sayfasındaki ön işleme önce/sonra görsellerini üretir (data/images/before_after/).
 
 Ham kareler ana projenin 2_cadde_goruntuleri/ klasöründe olmalı (bu klasörün bir üstünde).
-    python araclar/once_sonra_uret.py
+    python scripts/make_before_after.py
 """
 import sys, json, glob
 from pathlib import Path
 import numpy as np, cv2
 SITE = Path(__file__).resolve().parent.parent
 PROJE = SITE.parent
-sys.path.insert(0, str(SITE / "cekirdek"))
+sys.path.insert(0, str(SITE / "core"))
 from src import preprocess as pp
-ref = json.loads((SITE / "veri/referans.json").read_text())
-CIK = SITE / "veri/gorseller/once_sonra"; CIK.mkdir(exist_ok=True)
+ref = json.loads((SITE / "data/reference.json").read_text())
+CIK = SITE / "data/images/before_after"; CIK.mkdir(exist_ok=True)
 KLAS = {"kar-01": "1_*", "goz-01": "2_*", "cag-01": "3_*"}
 KARE = {"kar-01": "t03", "goz-01": "t03", "cag-01": "t03"}
 olc = {}
@@ -26,7 +26,7 @@ for sid, k in KLAS.items():
     # yakın plan: kare ortasından 96x96 piksel, 4 kat büyütme (piksel piksel)
     h, w = ham.shape[:2]; y0, x0 = h // 2 - 48, w // 2 - 48
     yak = lambda im: cv2.resize(im[y0:y0 + 96, x0:x0 + 96], (384, 384), interpolation=cv2.INTER_NEAREST)
-    for ad, im in [("ham", ham), ("islenmis", isl), ("fark", fark), ("yakin_ham", yak(ham)), ("yakin_islenmis", yak(isl))]:
+    for ad, im in [("raw", ham), ("processed", isl), ("difference", fark), ("zoom_raw", yak(ham)), ("zoom_processed", yak(isl))]:
         cv2.imwrite(str(CIK / f"{sid}_{ad}.jpg"), im, [cv2.IMWRITE_JPEG_QUALITY, 92])
     g_h, g_i = pp.gri_yuzey(ham), pp.gri_yuzey(isl)
     lab = lambda im: cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(float)
@@ -39,5 +39,5 @@ for sid, k in KLAS.items():
         "keskinlik_ham": pp.keskinlik(ham), "keskinlik_isl": pp.keskinlik(isl),
         "ortalama_fark": float(d.mean()), "degisen_oran": float((d > 5).mean()),
     }
-(CIK / "olcumler.json").write_text(json.dumps(olc, indent=1, ensure_ascii=False))
+(CIK / "measurements.json").write_text(json.dumps(olc, indent=1, ensure_ascii=False))
 for k, v in olc.items(): print(k, {a: round(b, 2) if isinstance(b, float) else b for a, b in v.items()})

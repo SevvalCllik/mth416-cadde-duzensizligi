@@ -7,7 +7,7 @@ import json
 import pandas as pd
 import streamlit as st
 
-import ortak as o
+import shared as o
 
 o.stil()
 ref = o.referans_skor_tablosu().set_index("sid")
@@ -56,11 +56,11 @@ o.okuma(
 def _karsilastir(a: str, b: str) -> str:
     h = o.fark_hukmu(ref.loc[a, "skor"], ref.loc[a, "sh"], ref.loc[b, "skor"], ref.loc[b, "sh"])
     fark = abs(ref.loc[a, "skor"] - ref.loc[b, "skor"])
-    esik = ref.loc[a, "sh"] + ref.loc[b, "sh"]
+    esik = o.fark_esigi(ref.loc[a, "sh"], ref.loc[b, "sh"])
     f, e = o.sayi(fark, isaret=False), o.sayi(esik, isaret=False)
     if h == "fark yok":
-        return f"**{SEMT[a]} ile {SEMT[b]}** arasında güvenilir bir fark yok (fark {f}, standart hataların toplamı {e})."
-    return f"**{SEMT[a]}**, {o.ayrilma(SEMT[b])} **{h}** (fark {f}, standart hataların toplamı {e})."
+        return f"**{SEMT[a]} ile {SEMT[b]}** arasında güvenilir bir fark yok (fark {f}, güven sınırı {e})."
+    return f"**{SEMT[a]}**, {o.ayrilma(SEMT[b])} **{h}** (fark {f}, güven sınırı {e})."
 
 
 st.markdown(
@@ -68,7 +68,8 @@ st.markdown(
     f"- {_karsilastir('kar-01', 'cag-01')}\n"
     f"- {_karsilastir('kar-01', 'goz-01')}\n"
     f"- {_karsilastir('goz-01', 'cag-01')}\n")
-st.caption("Fark kuralı: iki caddenin skor farkı, standart hatalarının toplamından büyükse fark güvenilir sayılır.")
+st.caption("Fark kuralı: iki caddenin skor farkı güven sınırından büyükse fark güvenilir sayılır. "
+           "Güven sınırı, farkın standart hatasının iki katıdır: 2 × √(SH₁² + SH₂²).")
 
 # ==========================================================================
 # Bu sonuca nasıl ulaştık?
@@ -95,7 +96,7 @@ st.markdown(
     "kareleri kullanmadık, çünkü iki çekimin birleştiği yerde binalar kayık görünür.")
 sec = st.radio("Görüntüsü gösterilen cadde", SIRA, format_func=o.kisa, horizontal=True, key="cadde_sec")
 a, b = st.columns([3, 2])
-a.image(str(o.GORSEL / f"{sec}_eksenli.jpg"),
+a.image(str(o.GORSEL / f"{sec}_axis.jpg"),
         caption="Uydu görüntüsü. Sarı çizgi: cadde ekseni. Camgöbeği çizgiler: binaların arandığı ±30 m'lik şerit.")
 with b:
     c = o.CADDELER[sec]
@@ -128,16 +129,16 @@ st.markdown(
     "üretildi. Değişim gözle küçük görünür, çünkü amaç görüntüyü güzelleştirmek değil, üç caddeyi **aynı ayara** "
     "getirmek. Neyin değiştiğini görünür kılmak için bir fark haritası ve bir yakın plan ekledik.")
 os_sec = st.radio("Cadde", SIRA, format_func=o.kisa, horizontal=True, key="os_sec")
-OS = o.GORSEL / "once_sonra"
-osj = json.loads((OS / "olcumler.json").read_text(encoding="utf-8"))
+OS = o.GORSEL / "before_after"
+osj = json.loads((OS / "measurements.json").read_text(encoding="utf-8"))
 k1, k2, k3 = st.columns(3)
-k1.image(str(OS / f"{os_sec}_ham.jpg"), caption="Önce: ham uydu karesi")
-k2.image(str(OS / f"{os_sec}_islenmis.jpg"), caption="Sonra: renk dengesi + parlaklık + keskinlik eşitleme")
-k3.image(str(OS / f"{os_sec}_fark.jpg"),
+k1.image(str(OS / f"{os_sec}_raw.jpg"), caption="Önce: ham uydu karesi")
+k2.image(str(OS / f"{os_sec}_processed.jpg"), caption="Sonra: renk dengesi + parlaklık + keskinlik eşitleme")
+k3.image(str(OS / f"{os_sec}_difference.jpg"),
          caption="Fark haritası: pikselin ne kadar değiştiği (10 kat büyütülmüş). Siyah: değişmedi, sarı: çok değişti.")
 k1, k2, k3 = st.columns(3)
-k1.image(str(OS / f"{os_sec}_yakin_ham.jpg"), caption="Yakın plan, önce (karenin ortası, 4 kat büyütülmüş)")
-k2.image(str(OS / f"{os_sec}_yakin_islenmis.jpg"), caption="Yakın plan, sonra")
+k1.image(str(OS / f"{os_sec}_zoom_raw.jpg"), caption="Yakın plan, önce (karenin ortası, 4 kat büyütülmüş)")
+k2.image(str(OS / f"{os_sec}_zoom_processed.jpg"), caption="Yakın plan, sonra")
 with k3:
     m = osj[os_sec]
     st.markdown(f"**Bu karede ne değişti?** ({m['kare']})")
@@ -158,7 +159,7 @@ o.okuma(
     "kenarları değiştirir. Yakın planda bu yumuşama görülebiliyor. Karagümrük'e bulanıklaştırma uygulanmadı "
     "(σ = 0); oradaki küçük keskinlik düşüşü, parlaklık eşitlemenin kontrastı biraz azaltmasından geliyor.")
 with st.expander("Tek bir karede ön işlemenin bütün adımları"):
-    st.image(str(o.GORSEL / "2_on_isleme_adimlari.jpg"),
+    st.image(str(o.GORSEL / "preprocessing_steps.jpg"),
              caption="Ham → renk dengesi → parlaklık eşitleme → keskinlik eşitleme → alt ortada ölçümde kullanılan gri "
                      "görüntü, sağ altta bina sınırlarını bulmada kullanılan bilateral filtreli görüntü.")
 st.markdown("**Analizde ne değişti?** Caddenin bütün karelerinde aynı ölçümleri ön işlemeden önce ve sonra yaptık:")
@@ -180,7 +181,7 @@ o.okuma(
     "Karagümrük öne geçti. Parlaklık farkı da 13 birimden 1 birimin altına indi. Yani sonuçtaki farkı kamera değil, "
     "binaların kendisi yaratıyor.")
 with st.expander("Neden bilateral filtre?"):
-    st.image(str(o.GORSEL / "5_bilateral_neden.jpg"))
+    st.image(str(o.GORSEL / "bilateral_comparison.jpg"))
     st.markdown("Filtresiz görüntüden çıkan çatı maskesi delikli ve kumlu (solda). Gauss filtresi gürültüyü siliyor "
                 "ama bina sınırlarını da yayıyor, binalar birbirine taşıyor (ortada). Bilateral filtre düz yüzeyleri "
                 "yumuşatırken keskin sınırları koruyor; maske dolu ve sınır net (sağda).")
@@ -195,7 +196,7 @@ st.markdown(
     "3. **Morfoloji:** *Açma* işlemiyle tek tük beyaz noktaları sildik, *kapama* işlemiyle çatıların içindeki "
     "delikleri doldurduk. 200 pikselden (yaklaşık 40 m²) küçük parçaları attık.\n"
     "4. **Kontur:** Kalan her beyaz parçanın dış sınırını çizdik. Her parça bir **yapı lekesi** oldu.")
-st.image(str(o.GORSEL / "3_bina_tespiti_adimlari.jpg"),
+st.image(str(o.GORSEL / "detection_steps.jpg"),
          caption="Renk eşikleri (turuncu: kiremit, açık gri: gri çatı, yeşil: bitki, mavi: gölge) → ham çatı maskesi → "
                  "morfolojiden sonra → kontur (sarı) → cephe seçimi.")
 st.markdown("**Ne değişti?** Her adımdan sonra görüntüde kaç ayrı parça kaldığını saydık:")
@@ -205,7 +206,7 @@ st.dataframe(ucluk({
     "Tam yöntem (morfoloji dahil): yapı lekesi": kar["leke_tam"].to_dict(),
 }, tam).rename(columns={"": "Aşama"}), hide_index=True, width="stretch")
 a, b = st.columns([3, 2])
-a.image(str(o.GORSEL / "4_islemesiz_tespit.jpg"),
+a.image(str(o.GORSEL / "raw_detection.jpg"),
         caption="Aynı kare. Solda ham görüntüye doğrudan eşik: 304 parça. Sağda tam yöntem: 52 yapı lekesi.")
 b.markdown(
     "**Ne işimize yaradı?** Doğrudan eşik binlerce küçük, anlamsız parça veriyor; bunlarla bina başına ölçüm "
@@ -224,10 +225,10 @@ st.markdown(
     "3. Bir ışının 30 m içinde ilk çarptığı leke **cephe binası** oldu. Işın 30 m içinde hiçbir şeye çarpmazsa o "
     "noktada cephe binası yok sayıldı.")
 a, b = st.columns(2)
-a.image(str(o.GORSEL / "6_cephe_isinlari.jpg"),
+a.image(str(o.GORSEL / "facade_rays.jpg"),
         caption="Yeşil ışın binaya çarptı, o bina cephe binası. Turuncu ışın 30 m içinde bina bulamadı. Gri sınırlı "
                 "binalar arkada kaldı, ölçülmedi.")
-b.image(str(o.GORSEL / f"{sec}_tespit.jpg"),
+b.image(str(o.GORSEL / f"{sec}_detection.jpg"),
         caption=f"{o.kisa(sec)}: yeşil ölçülen cephe binası, turuncu bitişik grup, gri ölçülmeyen lekeler. "
                 "Cadde Adım 1'deki seçimle değişir.")
 st.markdown("**Ne değişti?** Bulunan lekelerden ölçüme girenlere kadar:")
@@ -340,5 +341,5 @@ o.okuma(
     "<b>Ne işimize yaradı?</b> Skorlar biraz kaydı ama üç denemede de sıralama aynı kaldı: Karagümrük > Göztepe > "
     "Çağlayan. Sonuç tek bir caddenin etkisine bağlı değil. Ayrıca bozuk ve farklı girdilerle 8 test daha yapıldı.")
 
-st.page_link("sayfalar/yeni_cadde.py", label="Başka bir caddeyi aynı yöntemle analiz et →")
+st.page_link("views/new_street.py", label="Başka bir caddeyi aynı yöntemle analiz et →")
 st.markdown(f'<div class="atif">{o.ATIF}</div>', unsafe_allow_html=True)
