@@ -4,7 +4,7 @@ MTH 416 dönem projesinin web sitesi. İki sayfası var:
 
 1. **Proje: üç cadde.** Fevzipaşa, Tütüncü Mehmet Efendi ve Yıldızhan caddelerinin sonucu ve bu sonuca adım adım
    nasıl ulaşıldığı (ön işleme, bina tespiti, cephe seçimi, ölçüm, skor, sağlamlık testi).
-2. **Yeni cadde analizi.** İstanbul'dan bir cadde adı ve ilçe girilir; site projedeki adımların aynısını uygular ve
+2. **Yeni cadde analizi.** Önce ilçe, sonra o ilçenin caddelerinden biri listeden seçilir; site projedeki adımların aynısını uygular ve
    yeni caddenin bileşik düzensizlik skorunu, üç caddeyle aynı (dondurulmuş) ölçekte hesaplar.
 
 ## Yeni cadde nasıl analiz ediliyor?

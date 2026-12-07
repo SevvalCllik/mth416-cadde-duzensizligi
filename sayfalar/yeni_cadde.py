@@ -1,5 +1,6 @@
 """Sayfa 2: kullanıcının yazdığı yeni bir caddeyi analiz eder."""
 import math
+import re
 import tempfile
 from pathlib import Path
 
@@ -32,22 +33,41 @@ def _anahtar(ad: str, ilce: str) -> tuple:
 st.caption("MTH 416 · Dönem projesi")
 st.title("Yeni cadde analizi")
 st.markdown(
-    "İstanbul'dan bir cadde adı yazın ve ilçesini seçin. Site, projedeki üç caddeye uygulanan adımların aynısını uygular:\n"
-    "1. Caddenin konumunu OpenStreetMap'ten bulur ve uydu görüntüsünü indirir.\n"
-    "2. Caddeye bakan binaları bulur ve beş parametreyi ölçer.\n"
+    "İstanbul'dan bir ilçe ve o ilçeden bir cadde seçin. Site, projedeki üç caddeye uygulanan adımların aynısını uygular:\n"
+    "1. Caddenin konumunu OpenStreetMap'ten bulur ve uydu görüntüsünü (Esri, 0,45 m/piksel) kendisi indirir.\n"
+    "2. Görüntüyü işler, caddeye bakan binaları bulur ve beş özelliği ölçer.\n"
     "3. Skoru, projedeki üç caddeyle **aynı ölçekte** hesaplar. Yeni cadde üç caddenin sonuçlarını değiştirmez.")
 
-with st.form("arama"):
-    a, b = st.columns([3, 2])
-    ad = a.text_input("Cadde adı", placeholder="ör. Moda Caddesi")
-    ilce = b.selectbox("İlçe", hat.ILCELER, index=None, placeholder="İlçe seçin")
-    gonder = st.form_submit_button("Analiz et", type="primary", width="stretch")
+ANA_YOL = re.compile(r"\b(cadde|caddesi|cd\.?|bulvar|bulvarı|blv\.?)(?=\s|$)", re.I)
+
+
+@st.cache_data
+def _yollar(ilce: str, hepsi: bool) -> list:
+    adlar = hat.ilce_yol_adlari(ilce)
+    return adlar if hepsi else [x for x in adlar if ANA_YOL.search(x)]
+
+
+a, b = st.columns([2, 3])
+ilce = a.selectbox("1. İlçe", hat.ILCELER, index=None, placeholder="İlçe seçin")
+tur = b.radio("Listede gösterilecek yollar", ["Caddeler ve bulvarlar", "Bütün yollar (sokaklar dahil)"],
+              horizontal=True, disabled=ilce is None,
+              help="Kısa sokaklarda az bina bulunur ve sonuç güvenilmez olur. Proje caddeler üzerine kurulu.")
+secenek = _yollar(ilce, tur.startswith("Bütün")) if ilce else []
+if ilce and not secenek and not hat.ilce_yol_adlari(ilce):
+    ad = st.text_input("2. Cadde adı", placeholder="ör. Moda Caddesi",
+                       help="Bu ilçenin yol listesi bilgisayarda yok; adı yazın.")
+else:
+    ad = st.selectbox(
+        "2. Cadde", secenek, index=None, disabled=ilce is None,
+        placeholder=(f"{ilce} ilçesinde {len(secenek)} seçenek: listeden seçin ya da yazarak arayın"
+                     if ilce else "Önce ilçe seçin"))
+gonder = st.button("Analiz et", type="primary", width="stretch", disabled=not (ilce and ad))
 st.caption("Uzun caddelerde caddenin ilk 700 m'si analiz edilir (kuzey-güney uzanan yolda kuzey ucundan, "
            "doğu-batı uzanan yolda batı ucundan). Bir analiz yaklaşık 1–2 dakika sürer.")
 
 if gonder:
-    if not ad.strip() or not ilce:
-        st.warning("Cadde adını yazın ve ilçeyi seçin.")
+    if not ad or not ad.strip() or not ilce:
+        st.warning("İlçeyi ve caddeyi seçin.")
     else:
         key = _anahtar(ad, ilce)
         ob = _onbellek()
