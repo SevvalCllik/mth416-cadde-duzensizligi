@@ -1,12 +1,12 @@
 """Proje sayfasındaki ön işleme önce/sonra görsellerini üretir (veri/gorseller/once_sonra/).
 
 Ham kareler ana projenin 2_cadde_goruntuleri/ klasöründe olmalı (bu klasörün bir üstünde).
-    python once_sonra_uret.py
+    python araclar/once_sonra_uret.py
 """
 import sys, json, glob
 from pathlib import Path
 import numpy as np, cv2
-SITE = Path(__file__).resolve().parent
+SITE = Path(__file__).resolve().parent.parent
 PROJE = SITE.parent
 sys.path.insert(0, str(SITE / "cekirdek"))
 from src import preprocess as pp

@@ -114,7 +114,7 @@ def _katla(s: str) -> str:
 
 @lru_cache(maxsize=8)
 def yerel_yollar(ilce: str) -> Optional[Dict[str, list]]:
-    """veri/osm/ içindeki ilçe yolları (osm_indir.py ile bir kez indirildi)."""
+    """veri/osm/ içindeki ilçe yolları (araclar/osm_indir.py ile bir kez indirildi)."""
     f = OSM_YEREL / f"{ILCE_BILGI[ilce]['rel']}.json.gz"
     if not f.exists():
         return None

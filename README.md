@@ -1,43 +1,30 @@
-# Cadde yapı dokusu düzensizliği: web sitesi
+# Cadde yapı dokusu düzensizliği
 
-MTH 416 dönem projesinin web sitesi. İki sayfası var:
+**Siteyi aç: https://mth416-cadde.streamlit.app** (kurulum gerekmez, tarayıcıda açılır)
 
-1. **Proje: üç cadde.** Fevzipaşa, Tütüncü Mehmet Efendi ve Yıldızhan caddelerinin sonucu ve bu sonuca adım adım
-   nasıl ulaşıldığı (ön işleme, bina tespiti, cephe seçimi, ölçüm, skor, sağlamlık testi).
-2. **Yeni cadde analizi.** Önce ilçe, sonra o ilçenin caddelerinden biri listeden seçilir; site projedeki adımların aynısını uygular ve
-   yeni caddenin bileşik düzensizlik skorunu, üç caddeyle aynı (dondurulmuş) ölçekte hesaplar.
+İTÜ MAT/MTH 416 Görsel Veri Analizine Giriş dersi dönem projesi (Güz 2026). Proje ekibi: Şevval Çelik, Nehir Görgülü.
 
-## Yeni cadde nasıl analiz ediliyor?
+İstanbul'daki üç caddenin uydu görüntüsünden, caddeye bakan ilk sıra binaları bulup her birinde beş biçim özelliği
+ölçtük ve her caddeye bir düzensizlik skoru verdik. Yalnızca derste görülen klasik görüntü işleme yöntemleri
+kullanıldı (eşik, morfoloji, kontur, Canny, GLCM); makine öğrenmesi yok.
 
-| Adım | Ne yapılıyor | Kural |
-|---|---|---|
-| Cadde ekseni | OpenStreetMap'te ilçe sınırı içinde bu addaki bütün yol parçaları; en uzun zincir, bölünmüş yolda iki şeridin ortası | Projedeki `tools/osm_cizgi.py` |
-| Uzunluk | Caddenin ilk 700 m'si (kuzey-güney yolda kuzey ucundan, doğu-batı yolda batı ucundan) | Kapsam kararı |
-| Kareler | Eksenin iki yanındaki 50 m'lik şerit, 512×512 piksel, 0,45 m/piksel, Esri World Imagery | Projedeki `tools/fetch_esri.py` |
-| Dikiş | Dört köşesi aynı uydu çekiminden gelmeyen kare dışarıda bırakılır, kalanlarla devam edilir | Proje kuralı |
-| Keskinlik | Hedefin (677) %85'inin altındaysa cadde reddedilir; %85–100 arasında uyarıyla hesaplanır | Proje kuralı (`KESKINLIK_TOLERANS`) |
-| Analiz | Ön işleme, bina tespiti, cephe seçimi, beş parametre | Projedeki `src/` (değiştirilmeden) |
-| Skor | `veri/referans.json` içindeki dondurulmuş ortalama, sapma ve ağırlıklarla z-skoru | Üç caddenin sonucu değişmez |
-| Uyarı | 20'den az cephe binası varsa "güvenilirliği düşük" | Kapsam kararı |
+**Sonuç:** Fevzipaşa Cd. (Karagümrük) +0,13, Tütüncü Mehmet Efendi Cd. (Göztepe) −0,06, Yıldızhan Cd. (Çağlayan) −0,29
+(birim: standart sapma; 0 = üç caddenin ortalaması). Fark çoğunlukla çatı yüzeyini ölçen kenar yoğunluğu ve dokudan geliyor.
 
-Doğrulama: bu hat, projenin üç caddesinde projeyle birebir aynı skorları veriyor
-(+0,1349 / −0,0629 / −0,2914; 39 / 29 / 17 bina).
+## Sitenin sayfaları
 
-## Klasörler
+1. **Proje: üç cadde.** Üç caddenin sonucu ve bu sonuca adım adım nasıl ulaşıldığı (görüntü alma, ön işleme,
+   bina tespiti, cephe seçimi, ölçüm, skor, sağlamlık testi).
+2. **Yeni cadde analizi.** Önce ilçe, sonra o ilçenin caddelerinden biri listeden seçilir. Site uydu görüntüsünü
+   kendisi indirir, projedeki adımların aynısını uygular ve yeni caddenin skorunu üç caddeyle aynı ölçekte hesaplar.
+   Bir analiz 1–1,5 dakika sürer.
 
-| Yol | İçerik |
-|---|---|
-| `app.py` | Giriş noktası (iki sayfa) |
-| `sayfalar/` | Proje sayfası ve yeni cadde sayfası |
-| `hat.py` | Yeni cadde analiz hattı |
-| `ortak.py` | Ortak veri ve grafikler |
-| `cekirdek/` | Projenin `1_kod/` klasöründen kopyalanan kod (`config.py`, `src/`, iki araç) |
-| `veri/` | Dondurulmuş referans, sonuç tabloları, görseller, ilçeler |
-| `veri/osm/` | İlçelerdeki adlı yollar (`osm_indir.py` ile bir kez indirildi; arama sunucuya bağlı kalmasın diye) |
+Not: Site bir süre kimse girmezse uyku moduna geçer. Açılışta "Yes, get this app back up" düğmesine basmak yeterli;
+yaklaşık 1 dakikada açılır.
 
 ## Kendi bilgisayarında çalıştırma
 
-Site bilgisayarında çalışır ve tarayıcıda açılır. Kurulum bir kez yapılır, yaklaşık 5 dakika sürer.
+Siteyi yukarıdaki linkten açmak için kurulum gerekmez. Kendi bilgisayarında çalıştırmak istersen: site bilgisayarında çalışır ve tarayıcıda açılır. Kurulum bir kez yapılır, yaklaşık 5 dakika sürer.
 "Yeni cadde analizi" sayfası uydu görüntüsü indirdiği için internet bağlantısı gerekir.
 
 ### 1. Python 3.11'i kur (bilgisayarında yoksa)
@@ -99,6 +86,35 @@ streamlit run app.py
   `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 - Not: Proje klasörü iCloud ya da OneDrive ile eşitlenen bir yerdeyse (ör. Masaüstü) ilk açılış çok yavaş olabilir.
   Klasörü eşitlenmeyen bir yere koymak sorunu çözer.
+
+## Yeni cadde nasıl analiz ediliyor?
+
+| Adım | Ne yapılıyor | Kural |
+|---|---|---|
+| Cadde ekseni | OpenStreetMap'te ilçe sınırı içinde bu addaki bütün yol parçaları; en uzun zincir, bölünmüş yolda iki şeridin ortası | Projedeki `tools/osm_cizgi.py` |
+| Uzunluk | Caddenin ilk 700 m'si (kuzey-güney yolda kuzey ucundan, doğu-batı yolda batı ucundan) | Kapsam kararı |
+| Kareler | Eksenin iki yanındaki 50 m'lik şerit, 512×512 piksel, 0,45 m/piksel, Esri World Imagery | Projedeki `tools/fetch_esri.py` |
+| Dikiş | Dört köşesi aynı uydu çekiminden gelmeyen kare dışarıda bırakılır, kalanlarla devam edilir | Proje kuralı |
+| Keskinlik | Hedefin (677) %85'inin altındaysa cadde reddedilir; %85–100 arasında uyarıyla hesaplanır | Proje kuralı (`KESKINLIK_TOLERANS`) |
+| Analiz | Ön işleme, bina tespiti, cephe seçimi, beş parametre | Projedeki `src/` (değiştirilmeden) |
+| Skor | `veri/referans.json` içindeki dondurulmuş ortalama, sapma ve ağırlıklarla z-skoru | Üç caddenin sonucu değişmez |
+| Uyarı | 20'den az cephe binası varsa "güvenilirliği düşük" | Kapsam kararı |
+
+Doğrulama: bu hat, projenin üç caddesinde projeyle birebir aynı skorları veriyor
+(+0,1349 / −0,0629 / −0,2914; 39 / 29 / 17 bina).
+
+## Klasörler
+
+| Yol | İçerik |
+|---|---|
+| `app.py` | Giriş noktası (iki sayfa) |
+| `sayfalar/` | Proje sayfası ve yeni cadde sayfası |
+| `hat.py` | Yeni cadde analiz hattı |
+| `ortak.py` | Ortak veri ve grafikler |
+| `cekirdek/` | Projenin `1_kod/` klasöründen kopyalanan kod (`config.py`, `src/`, iki araç) |
+| `veri/` | Dondurulmuş referans, sonuç tabloları, görseller, ilçeler |
+| `veri/osm/` | İlçelerdeki adlı yollar (arama sunucuya bağlı kalmasın diye bir kez indirildi) |
+| `araclar/` | Bir kez çalıştırılan yardımcı betikler: `osm_indir.py` (ilçe yollarını indirir), `once_sonra_uret.py` (önce/sonra görsellerini üretir) |
 
 Görüntü: Esri World Imagery (Esri, Vantor, Earthstar Geographics ve GIS Kullanıcı Topluluğu).
 Yol geometrisi: © OpenStreetMap katkıcıları (ODbL).

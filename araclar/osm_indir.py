@@ -4,8 +4,8 @@ Site, cadde aramasını önce bu yerel veride yapar; böylece sunumda Overpass
 sunucularının yoğunluğuna bağlı kalmaz. Sorgu, sitenin canlı sorgusuyla
 aynıdır: ilçe sınırı içindeki, adı olan bütün "highway" yolları.
 
-    python osm_indir.py            # eksik ilçeleri indir (sunucu meşgulse bekleyip tekrar dener)
-    python osm_indir.py --yeniden  # hepsini baştan indir
+    python araclar/osm_indir.py            # eksik ilçeleri indir (sunucu meşgulse bekleyip tekrar dener)
+    python araclar/osm_indir.py --yeniden  # hepsini baştan indir
 """
 import argparse
 import gzip
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import requests
 
-KOK = Path(__file__).resolve().parent
+KOK = Path(__file__).resolve().parent.parent
 ILCE = json.loads((KOK / "veri" / "ilceler.json").read_text(encoding="utf-8"))
 HEDEF = KOK / "veri" / "osm"
 SUNUCULAR = ["https://overpass-api.de/api/interpreter",
