@@ -166,7 +166,7 @@ with st.expander("Veri bilgisi"):
         "Dikiş nedeniyle atılan kare": f"{oz['n_dikis']} kare",
         "Uydu / çekim tarihi": f"{', '.join(oz.get('uydu', [])) or '–'} / {', '.join(_tarih(t) for t in oz.get('tarih', [])) or '–'}",
         "Görüntü çözünürlüğü": ", ".join(f"{x} m".replace(".", ",") for x in oz.get("kaynak_coz", [])) or "–",
-        "Keskinlik": f"{oz['keskinlik']:.0f} (hedef 677; hedefin %{100 * oz['keskinlik_oran']:.0f}'i)",
+        "Keskinlik": f"{oz['keskinlik']:.0f} (hedef {oz['keskinlik_hedef']:.0f}; hedefin %{100 * oz['keskinlik_oran']:.0f}'i)",
         "Keskinlik eşitleme (Gauss σ, piksel)": o.sayi(oz['sigma'], isaret=False),
         "Cephe binası / bitişik grup": f"{oz['n_bina']} / {oz['n_bitisik']}",
     }

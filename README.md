@@ -8,8 +8,9 @@
 ölçtük ve her caddeye bir düzensizlik skoru verdik. Yalnızca derste görülen klasik görüntü işleme yöntemleri
 kullanıldı (eşik, morfoloji, kontur, Canny, GLCM); makine öğrenmesi yok.
 
-**Sonuç:** Fevzipaşa Cd. (Karagümrük) +0,13, Tütüncü Mehmet Efendi Cd. (Göztepe) −0,06, Yıldızhan Cd. (Çağlayan) −0,29
-(birim: standart sapma; 0 = üç caddenin ortalaması). Fark çoğunlukla çatı yüzeyini ölçen kenar yoğunluğu ve dokudan geliyor.
+**Sonuç:** Fevzipaşa Cd. (Karagümrük) +0,08, Tütüncü Mehmet Efendi Cd. (Göztepe) −0,04, Yıldızhan Cd. (Çağlayan) −0,20
+(birim: standart sapma; 0 = üç caddenin ortalaması). Her caddenin 1000 m'si ölçüldü (Yıldızhan Cd. 562 m, tamamı).
+Sıralama bir eğilim gösteriyor ama caddeler arasındaki farklar güven sınırının altında.
 
 ## Sitenin sayfaları
 
@@ -95,13 +96,13 @@ streamlit run app.py
 | Uzunluk | Caddenin ilk 1000 m'si (kuzey-güney yolda kuzey ucundan, doğu-batı yolda batı ucundan) | Kapsam kararı |
 | Kareler | Eksenin iki yanındaki 50 m'lik şerit, 512×512 piksel, 0,45 m/piksel, Esri World Imagery | Projedeki `core/tools/fetch_esri.py` |
 | Dikiş | Dört köşesi aynı uydu çekiminden gelmeyen kare dışarıda bırakılır, kalanlarla devam edilir | Proje kuralı |
-| Keskinlik | Hedefin (677) %85'inin altındaysa cadde reddedilir; %85–100 arasında uyarıyla hesaplanır | Proje kuralı (`KESKINLIK_TOLERANS`) |
+| Keskinlik | Hedefin (697) %85'inin altındaysa cadde reddedilir; %85–100 arasında uyarıyla hesaplanır | Proje kuralı (`KESKINLIK_TOLERANS`) |
 | Analiz | Ön işleme, bina tespiti, cephe seçimi, beş parametre | Projedeki `core/src/` |
 | Skor | `data/reference.json` içindeki dondurulmuş ortalama, sapma ve ağırlıklarla z-skoru | Üç caddenin sonucu değişmez |
 | Uyarı | 20'den az cephe binası varsa "güvenilirliği düşük" | Kapsam kararı |
 
 Doğrulama: bu hat, projenin üç caddesinde projeyle birebir aynı skorları veriyor
-(+0,1349 / −0,0629 / −0,2914; 39 / 29 / 17 bina).
+(+0,0790 / −0,0405 / −0,2007; 48 / 36 / 18 bina).
 
 ## Klasörler
 

@@ -35,11 +35,11 @@ YON = {"sikisiklik": "Küçüldükçe", "kenar_yogunlugu": "Büyüdükçe", "yon
 
 CADDELER = {
     "kar-01": {"ad": "Fevzipaşa Cd.", "semt": "Karagümrük", "ilce": "Fatih", "uydu": "LG04",
-               "tarih": "20.05.2025", "coz": "0,34 m", "uzunluk": 700, "kare": 8, "bina": 39},
+               "tarih": "20.05.2025", "coz": "0,34 m", "uzunluk": 1000, "kare": 10, "bina": 48},
     "goz-01": {"ad": "Tütüncü Mehmet Efendi Cd.", "semt": "Göztepe", "ilce": "Kadıköy", "uydu": "WV03",
-               "tarih": "21.05.2025", "coz": "0,31 m", "uzunluk": 700, "kare": 9, "bina": 29},
+               "tarih": "21.05.2025", "coz": "0,31 m", "uzunluk": 1000, "kare": 10, "bina": 36},
     "cag-01": {"ad": "Yıldızhan Cd.", "semt": "Çağlayan", "ilce": "Kağıthane", "uydu": "LG03",
-               "tarih": "21.05.2025", "coz": "0,34 m", "uzunluk": 562, "kare": 8, "bina": 17},
+               "tarih": "21.05.2025", "coz": "0,34 m", "uzunluk": 562, "kare": 8, "bina": 18},
 }
 # Doğrulanmış kategorik sıra (dataviz paleti): 1 mavi, 2 turuncu, 3 su yeşili, 4 sarı
 RENK = {"kar-01": "#2a78d6", "goz-01": "#eb6834", "cag-01": "#1baf7a", "yeni": "#eda100"}
@@ -53,7 +53,7 @@ TERIMLER = """
 |---|---|
 | **Cephe binası** | Caddeye bakan ilk sıradaki bina. Yalnızca bunlar ölçülür. |
 | **Yapı lekesi** | Görüntüde tek parça görünen bina ya da bitişik bina grubu. Ölçüm birimi budur. |
-| **z-skoru** | Bir ölçümün, üç caddedeki 85 binanın ortalamasından kaç standart sapma uzakta olduğu. Böylece metre, derece ve yüzde gibi farklı birimler aynı ölçeğe gelir. |
+| **z-skoru** | Bir ölçümün, üç caddedeki bütün cephe binalarının ortalamasından kaç standart sapma uzakta olduğu. Böylece metre, derece ve yüzde gibi farklı birimler aynı ölçeğe gelir. |
 | **Standart sapma** | Binalar arasındaki tipik farklılık. Skorların birimi budur. |
 | **Bileşik skor** | Beş parametrenin z-skorlarının ağırlıklı ortalaması. 0 = ortalama, artı = daha düzensiz, eksi = daha düzenli. |
 | **Standart hata (SH)** | Cadde ortalamasının ne kadar güvenilir olduğu. Küçükse sonuç sağlamdır. |

@@ -1,26 +1,26 @@
 {
   "surum": "v1",
-  "olusturma": "2026-11-30T18:47:45",
+  "olusturma": "2026-12-08T19:00:15",
   "sokaklar": [
     "cag-01",
     "goz-01",
     "kar-01"
   ],
-  "kare_sayisi": 25,
+  "kare_sayisi": 28,
   "gri_hedef": {
-    "ort": 132.266,
-    "sapma": 35.287
+    "ort": 131.767,
+    "sapma": 35.093
   },
-  "keskinlik_hedefi": 676.89,
+  "keskinlik_hedefi": 697.36,
   "sokak_keskinligi": {
-    "kar-01": 676.89,
-    "goz-01": 1640.48,
-    "cag-01": 720.89
+    "cag-01": 711.63,
+    "kar-01": 697.36,
+    "goz-01": 1732.92
   },
   "sokak_sigma": {
+    "cag-01": 0.35,
     "kar-01": 0.0,
-    "goz-01": 0.5,
-    "cag-01": 0.35
+    "goz-01": 0.5
   },
   "esikler": {
     "PIKSEL_M": 0.45,
@@ -38,48 +38,48 @@
   },
   "skor": {
     "surum": "v1",
-    "olusturma": "2026-11-30T18:47:48",
+    "olusturma": "2026-12-08T19:00:19",
     "sokaklar": [
       "cag-01",
       "goz-01",
       "kar-01"
     ],
-    "n_leke": 85,
+    "n_leke": 102,
     "parametreler": {
       "sikisiklik": {
-        "ort": 4.926527871524587,
-        "sapma": 4.822166337763147,
+        "ort": 5.156738326128792,
+        "sapma": 4.684178135119124,
         "yon": -1,
-        "ort_abs_korelasyon": 0.1253,
-        "agirlik": 0.23135676711240274
+        "ort_abs_korelasyon": 0.1173,
+        "agirlik": 0.17763810201402916
       },
       "kenar_yogunlugu": {
-        "ort": 0.14722500732305813,
-        "sapma": 0.054427903752286434,
+        "ort": 0.1454863072897216,
+        "sapma": 0.05185280425866689,
         "yon": 1,
-        "ort_abs_korelasyon": 0.2312,
-        "agirlik": 0.12538077809293416
+        "ort_abs_korelasyon": 0.1935,
+        "agirlik": 0.10763992770710135
       },
       "yonelim_sapmasi": {
-        "ort": 18.018143767611047,
-        "sapma": 13.722190057307477,
+        "ort": 16.23898452827418,
+        "sapma": 13.587554346569442,
         "yon": 1,
-        "ort_abs_korelasyon": 0.1078,
-        "agirlik": 0.26884137348860787
+        "ort_abs_korelasyon": 0.0712,
+        "agirlik": 0.2926404301306097
       },
       "doku_karisikligi": {
-        "ort": 3.3177817042106037,
-        "sapma": 1.5801254170531165,
+        "ort": 3.1847634453204545,
+        "sapma": 1.444836517951758,
         "yon": 1,
-        "ort_abs_korelasyon": 0.1376,
-        "agirlik": 0.2106791161765532
+        "ort_abs_korelasyon": 0.1964,
+        "agirlik": 0.10609534410251208
       },
       "sekil_duzeni": {
-        "ort": 0.5391732430412371,
-        "sapma": 0.11185008986177174,
+        "ort": 0.5285256787827204,
+        "sapma": 0.11677118316140486,
         "yon": -1,
-        "ort_abs_korelasyon": 0.177,
-        "agirlik": 0.16374196512950204
+        "ort_abs_korelasyon": 0.0659,
+        "agirlik": 0.3159861960457477
       }
     }
   }

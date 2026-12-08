@@ -49,8 +49,9 @@ o.okuma(
     "daha düzensiz, sola uzanıyorsa daha düzenli; çubuk ne kadar uzunsa fark o kadar büyük.<br>"
     "<b>Sağdaki yazı:</b> Skor, ortalamadan standart hatasından (sonucun belirsizliğinden) daha uzaksa yönü yazılır; "
     "değilse \"ortalamaya yakın\" denir.<br>"
-    "<b>Birim:</b> standart sapma. +0,13, o caddedeki binaların üç caddenin ortalamasından 0,13 standart sapma daha "
-    "düzensiz olduğu anlamına gelir. Birimin nereden geldiği Adım 6'da anlatılıyor.")
+    f"<b>Birim:</b> standart sapma. {o.sayi(ref.loc['kar-01', 'skor'])}, o caddedeki binaların üç caddenin "
+    f"ortalamasından {o.sayi(ref.loc['kar-01', 'skor'], isaret=False)} standart sapma daha düzensiz olduğu anlamına "
+    "gelir. Birimin nereden geldiği Adım 6'da anlatılıyor.")
 
 
 def _karsilastir(a: str, b: str) -> str:
@@ -63,11 +64,16 @@ def _karsilastir(a: str, b: str) -> str:
     return f"**{SEMT[a]}**, {o.ayrilma(SEMT[b])} **{h}** (fark {f}, güven sınırı {e})."
 
 
+_ciftler = [("kar-01", "cag-01"), ("kar-01", "goz-01"), ("goz-01", "cag-01")]
+_hic_yok = all(o.fark_hukmu(ref.loc[a, "skor"], ref.loc[a, "sh"], ref.loc[b, "skor"], ref.loc[b, "sh"]) == "fark yok"
+               for a, b in _ciftler)
+_sira = ref["skor"].sort_values(ascending=False).index
 st.markdown(
-    f"- En düzensiz cadde **Fevzipaşa Cd. (Karagümrük)**, en düzenli **Yıldızhan Cd. (Çağlayan)**.\n"
-    f"- {_karsilastir('kar-01', 'cag-01')}\n"
-    f"- {_karsilastir('kar-01', 'goz-01')}\n"
-    f"- {_karsilastir('goz-01', 'cag-01')}\n")
+    f"- Skora göre en düzensiz cadde **{o.CADDELER[_sira[0]]['ad']} ({SEMT[_sira[0]]})**, en düzenli "
+    f"**{o.CADDELER[_sira[-1]]['ad']} ({SEMT[_sira[-1]]})**.\n"
+    + "".join(f"- {_karsilastir(a, b)}\n" for a, b in _ciftler)
+    + ("- Üç fark da güven sınırının altında. Sıralama bu bina sayısıyla kesin değil; yalnızca bir eğilim "
+       "gösteriyor.\n" if _hic_yok else ""))
 st.caption("Fark kuralı: iki caddenin skor farkı güven sınırından büyükse fark güvenilir sayılır. "
            "Güven sınırı, farkın standart hatasının iki katıdır: 2 × √(SH₁² + SH₂²).")
 
@@ -90,7 +96,8 @@ st.markdown(
 adim(1, "Caddenin uydu görüntüsünü almak")
 st.markdown(
     "**Ne yaptık?** Caddenin orta çizgisini (ekseni) OpenStreetMap'ten otomatik aldık. Eksenin iki yanındaki "
-    "50 m'lik şeridi Esri uydu haritasından 512 × 512 piksellik kareler halinde indirdik. Uzun caddelerde ilk 700 m'yi kullandık.\n\n"
+    "50 m'lik şeridi Esri uydu haritasından 512 × 512 piksellik kareler halinde indirdik. Her caddenin 1000 m'sini kullandık; "
+    "Yıldızhan Cd. 562 m uzunluğunda olduğu için onun tamamı alındı.\n\n"
     "**Ne işimize yaradı?** Bütün karelerde bir piksel 0,45 m'ye karşılık geliyor. Böylece görüntüdeki mesafeleri "
     "metreye çevirebildik ve üç caddeyi aynı ölçekte karşılaştırabildik. Dört köşesi aynı uydu çekiminden gelmeyen "
     "kareleri kullanmadık, çünkü iki çekimin birleştiği yerde binalar kayık görünür.")
@@ -145,7 +152,7 @@ with k3:
     st.dataframe(pd.DataFrame([
         ("Gri yüzeylerdeki renk kayması", o.sayi(m["renk_kaymasi_ham"], 1, False), o.sayi(m["renk_kaymasi_isl"], 1, False)),
         ("Gri yüzeylerin parlaklığı (0–100)", o.sayi(m["parlaklik_ham"], 1, False), o.sayi(m["parlaklik_isl"], 1, False)),
-        ("Keskinlik (hedef 677)", tam(m["keskinlik_ham"]), tam(m["keskinlik_isl"])),
+        (f"Keskinlik (hedef {tam(rj['keskinlik_hedefi'])})", tam(m["keskinlik_ham"]), tam(m["keskinlik_isl"])),
     ], columns=["Ölçüm", "Önce", "Sonra"]), hide_index=True, width="stretch")
     st.caption(f"Bu caddeye uygulanan bulanıklaştırma: σ = {o.sayi(m['sigma'], 2, False)} piksel.")
 o.okuma(
@@ -174,11 +181,13 @@ st.dataframe(ucluk({
 st.caption("Bu karşılaştırma yalnızca ön işlemenin etkisini görmek için ayrıca yapıldı. Değerler Adım 5'teki cephe "
            "binası ortancalarından farklı hesaplandığı için onlarla birebir aynı değil.")
 dk = kar["doku_karisikligi_on_islemesiz"]
+gl0, gl1 = kar["gri_L_ham"], kar["gri_L_islenmis"]
 o.okuma(
     "<b>Ne işimize yaradı?</b> Ön işleme olmasaydı Göztepe doku karışıklığında açık ara en düzensiz cadde "
     f"görünecekti ({o.sayi(dk['goz-01'], 2, False)}; Karagümrük {o.sayi(dk['kar-01'], 2, False)}). Bunun sebebi "
     "binalar değil, Göztepe görüntüsünün daha keskin olmasıydı. Görüntüler eşitlendikten sonra sıra değişti ve "
-    "Karagümrük öne geçti. Parlaklık farkı da 13 birimden 1 birimin altına indi. Yani sonuçtaki farkı kamera değil, "
+    f"Karagümrük öne geçti. Caddeler arasındaki parlaklık farkı da {o.sayi(gl0.max() - gl0.min(), 1, False)} birimden "
+    f"{o.sayi(gl1.max() - gl1.min(), 1, False)} birime indi. Yani sonuçtaki farkı kamera değil, "
     "binaların kendisi yaratıyor.")
 with st.expander("Neden bilateral filtre?"):
     st.image(str(o.GORSEL / "bilateral_comparison.jpg"))
@@ -207,7 +216,7 @@ st.dataframe(ucluk({
 }, tam).rename(columns={"": "Aşama"}), hide_index=True, width="stretch")
 a, b = st.columns([3, 2])
 a.image(str(o.GORSEL / "raw_detection.jpg"),
-        caption="Aynı kare. Solda ham görüntüye doğrudan eşik: 304 parça. Sağda tam yöntem: 52 yapı lekesi.")
+        caption="Aynı kare. Solda ham görüntüye doğrudan eşik: 266 parça. Sağda tam yöntem: 43 yapı lekesi.")
 b.markdown(
     "**Ne işimize yaradı?** Doğrudan eşik binlerce küçük, anlamsız parça veriyor; bunlarla bina başına ölçüm "
     "yapılamaz. Ön işleme ve morfolojiden sonra parçalar bina büyüklüğüne geldi.\n\n"
@@ -259,7 +268,8 @@ st.dataframe(pd.DataFrame([{
     hide_index=True, width="stretch")
 o.okuma(
     "<b>Tablo nasıl okunur:</b> Son üç sütun, o caddedeki cephe binalarının ortanca değeridir (binaların yarısı bunun "
-    "altında, yarısı üstünde). Örneğin Karagümrük'te bir binanın en yakın komşusuna uzaklığı ortalama olarak 3,1 m.<br>"
+    f"altında, yarısı üstünde). Örneğin Karagümrük'te bir binanın en yakın komşusuna uzaklığı ortalama olarak "
+    f"{o.deger('sikisiklik', ort.loc['kar-01', 'sikisiklik'])}.<br>"
     "<b>Sorun:</b> Bu beş ölçünün birimi farklı (metre, yüzde, derece). Bunları doğrudan toplayıp tek bir skor "
     "elde edemeyiz. Bir sonraki adım bu sorunu çözüyor.")
 
@@ -317,8 +327,8 @@ o.okuma(
     "ortalamadan daha düzensiz, sola uzanıyorsa daha düzenli. İnce siyah çizgi ± 1 standart hata.<br>"
     "<b>Ne gösteriyor:</b> Karagümrük'ü öne çıkaran fark en çok çatı yüzeyinden geliyor: kenar yoğunluğu ve doku "
     "karışıklığı en yüksek. Karagümrük'te çatılar küçük ve kırma kiremitli; mahya, baca ve teras parçaları çok kenar "
-    "üretiyor. Çağlayan bu ikisinde en düzenli. Şekil düzeninde sıra tersine dönüyor: Çağlayan'daki lekeler daha az "
-    "dikdörtgen. Yönelim sapmasında ve sıkışıklıkta caddeler arasında güvenilir bir fark yok.")
+    "üretiyor. Çağlayan bu ikisinde en düzenli. Şekil düzeninde sıra tersine dönüyor: en dikdörtgen lekeler "
+    "Karagümrük'te. Yönelim sapmasında ve sıkışıklıkta caddeler arasında güvenilir bir fark yok.")
 with st.expander("Grafikteki sayılar"):
     st.dataframe(o.z_tablosu(pt), hide_index=True, width="stretch")
     st.caption("z ortalaması ± standart hata, birim: standart sapma. Artı = daha düzensiz.")
