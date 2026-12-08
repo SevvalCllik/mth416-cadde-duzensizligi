@@ -27,7 +27,8 @@ def _tarih(t: str) -> str:
 
 
 def _anahtar(ad: str, ilce: str) -> tuple:
-    return (hat.ad_duzelt(ad).casefold(), ilce)
+    # uzunluk sınırı da anahtarda: sınır değişirse eski sonuç kullanılmaz
+    return (hat.ad_duzelt(ad).casefold(), ilce, hat.UZUNLUK_M)
 
 
 st.caption("MTH 416 · Dönem projesi")
