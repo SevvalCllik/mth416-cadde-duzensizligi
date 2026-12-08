@@ -66,41 +66,53 @@ def kisa(sid: str) -> str:
     return f"{c['ad']} ({c['semt']})"
 
 
+def _imza(ad: str) -> tuple:
+    """Dosyanın değişme zamanı ve boyutu: dosya değişince önbellek de yenilenir."""
+    s = (VERI / ad).stat()
+    return s.st_mtime_ns, s.st_size
+
+
 @st.cache_data
+def _csv(ad: str, imza: tuple) -> pd.DataFrame:
+    return pd.read_csv(VERI / ad)
+
+
+@st.cache_data
+def _json(ad: str, imza: tuple) -> dict:
+    return json.loads((VERI / ad).read_text(encoding="utf-8"))
+
+
+def _oku(ad: str):
+    return (_json if ad.endswith(".json") else _csv)(ad, _imza(ad))
+
+
 def skor_sokak() -> pd.DataFrame:
-    return pd.read_csv(VERI / "street_scores.csv")
+    return _oku("street_scores.csv")
 
 
-@st.cache_data
 def z_ozet() -> pd.DataFrame:
-    return pd.read_csv(VERI / "zscore_summary.csv")
+    return _oku("zscore_summary.csv")
 
 
-@st.cache_data
 def skor_leke() -> pd.DataFrame:
-    b = pd.read_csv(VERI / "building_scores.csv")
+    b = _oku("building_scores.csv")
     return b[b["olcume_giren"].astype(bool)].dropna(subset=["skor"])
 
 
-@st.cache_data
 def ortancalar() -> pd.DataFrame:
-    b = skor_leke()
-    return b.groupby("sokak_id")[PARAM].median()
+    return skor_leke().groupby("sokak_id")[PARAM].median()
 
 
-@st.cache_data
 def referans() -> dict:
-    return json.loads((VERI / "reference.json").read_text(encoding="utf-8"))
+    return _oku("reference.json")
 
 
-@st.cache_data
 def karsilastirma() -> pd.DataFrame:
-    return pd.read_csv(VERI / "preprocessing_effect.csv").set_index("sokak_id")
+    return _oku("preprocessing_effect.csv").set_index("sokak_id")
 
 
-@st.cache_data
 def disarida_birakma() -> pd.DataFrame:
-    return pd.read_csv(VERI / "leave_one_out.csv").set_index("disarida_sokak")
+    return _oku("leave_one_out.csv").set_index("disarida_sokak")
 
 
 def agirliklar() -> dict:
