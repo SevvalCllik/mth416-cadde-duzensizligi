@@ -2,7 +2,7 @@
 
   1. Cadde adı + ilçe -> OpenStreetMap'te arama (Overpass)
   2. Eksen: aynı addaki yol parçalarının en uzun zinciri, bölünmüş yolda iki
-     şeridin ortası (tools/osm_line.py), caddenin ilk 700 m'si
+     şeridin ortası (tools/osm_line.py), caddenin ilk 1000 m'si
   3. Kareler: eksenin iki yanındaki 50 m'lik şeridi kaplayan 512x512 kareler,
      0,45 m/piksel, Esri World Imagery (tools/fetch_esri.py); dikiş kontrolü
   4. Analiz: src.analysis.calistir (ön işleme, bina tespiti, cephe, 5 parametre)
@@ -38,7 +38,7 @@ import osm_line as osm_cizgi  # noqa: E402
 
 REFERANS = KOK / "data" / "reference.json"
 PARAM = list(config.PARAMETRELER)
-UZUNLUK_M = 700
+UZUNLUK_M = 1000          # 8 Aralık 2026'da 700 m'den 1000 m'ye çıkarıldı
 AZ_BINA = 20                      # bunun altında "güvenilirliği düşük" uyarısı
 YENI_ID = "yeni"
 OVERPASS = ["https://overpass-api.de/api/interpreter",
@@ -211,7 +211,7 @@ def _en_uzun_zincir(yollar, sinir: int = 200000):
 
 
 # --------------------------------------------------------------------------
-# 2. Eksen: en uzun zincir, bölünmüş yolda orta, ilk 700 m
+# 2. Eksen: en uzun zincir, bölünmüş yolda orta, ilk UZUNLUK_M (1000 m)
 # --------------------------------------------------------------------------
 def eksen_cikar(osm: Dict) -> Dict:
     yollar_ll = osm["yollar"]
@@ -224,7 +224,7 @@ def eksen_cikar(osm: Dict) -> Dict:
     diger = [p for i, p in enumerate(yollar) if i not in kullanilan]
     zincir = osm_cizgi.ortala(osm_cizgi._yeniden_ornekle(zincir, 4.0), diger)
     toplam = osm_cizgi._uzunluk(zincir)
-    # "İlk 700 m": kuzey-güney uzanan yolda kuzey ucu, doğu-batı uzananda batı ucu
+    # "İlk UZUNLUK_M": kuzey-güney uzanan yolda kuzey ucu, doğu-batı uzananda batı ucu
     a, b = zincir[0], zincir[-1]
     dx, dy = b - a
     if abs(dy) > abs(dx):

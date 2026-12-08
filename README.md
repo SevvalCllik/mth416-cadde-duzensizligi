@@ -17,7 +17,7 @@ kullanıldı (eşik, morfoloji, kontur, Canny, GLCM); makine öğrenmesi yok.
    bina tespiti, cephe seçimi, ölçüm, skor, sağlamlık testi).
 2. **Yeni cadde analizi.** Önce ilçe, sonra o ilçenin caddelerinden biri listeden seçilir. Site uydu görüntüsünü
    kendisi indirir, projedeki adımların aynısını uygular ve yeni caddenin skorunu üç caddeyle aynı ölçekte hesaplar.
-   Bir analiz 1–1,5 dakika sürer.
+   Bir analiz 1,5–2,5 dakika sürer.
 
 Not: Site bir süre kimse girmezse uyku moduna geçer. Açılışta "Yes, get this app back up" düğmesine basmak yeterli;
 yaklaşık 1 dakikada açılır.
@@ -92,7 +92,7 @@ streamlit run app.py
 | Adım | Ne yapılıyor | Kural |
 |---|---|---|
 | Cadde ekseni | OpenStreetMap'te ilçe sınırı içinde bu addaki bütün yol parçaları; en uzun zincir, bölünmüş yolda iki şeridin ortası | Projedeki `core/tools/osm_line.py` |
-| Uzunluk | Caddenin ilk 700 m'si (kuzey-güney yolda kuzey ucundan, doğu-batı yolda batı ucundan) | Kapsam kararı |
+| Uzunluk | Caddenin ilk 1000 m'si (kuzey-güney yolda kuzey ucundan, doğu-batı yolda batı ucundan) | Kapsam kararı |
 | Kareler | Eksenin iki yanındaki 50 m'lik şerit, 512×512 piksel, 0,45 m/piksel, Esri World Imagery | Projedeki `core/tools/fetch_esri.py` |
 | Dikiş | Dört köşesi aynı uydu çekiminden gelmeyen kare dışarıda bırakılır, kalanlarla devam edilir | Proje kuralı |
 | Keskinlik | Hedefin (677) %85'inin altındaysa cadde reddedilir; %85–100 arasında uyarıyla hesaplanır | Proje kuralı (`KESKINLIK_TOLERANS`) |

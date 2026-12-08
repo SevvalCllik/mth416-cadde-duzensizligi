@@ -62,8 +62,8 @@ else:
         placeholder=(f"{ilce} ilçesinde {len(secenek)} seçenek: listeden seçin ya da yazarak arayın"
                      if ilce else "Önce ilçe seçin"))
 gonder = st.button("Analiz et", type="primary", width="stretch", disabled=not (ilce and ad))
-st.caption("Uzun caddelerde caddenin ilk 700 m'si analiz edilir (kuzey-güney uzanan yolda kuzey ucundan, "
-           "doğu-batı uzanan yolda batı ucundan). Bir analiz yaklaşık 1–2 dakika sürer.")
+st.caption(f"Uzun caddelerde caddenin ilk {hat.UZUNLUK_M} m'si analiz edilir (kuzey-güney uzanan yolda kuzey ucundan, "
+           "doğu-batı uzanan yolda batı ucundan). Bir analiz yaklaşık 1,5–2,5 dakika sürer.")
 
 if gonder:
     if not ad or not ad.strip() or not ilce:
@@ -210,7 +210,7 @@ with st.expander("İşlenmiş görüntüler"):
                           width_min_pixels=6)],
         initial_view_state=pdk.ViewState(longitude=orta[0], latitude=orta[1], zoom=14.5),
         map_style="light"), height=320)
-    st.caption("Sarı: analiz edilen 700 m. Gri: caddenin geri kalanı.")
+    st.caption(f"Sarı: analiz edilen {oz['eksen']['uzunluk_m']} m. Gri: caddenin geri kalanı.")
     a, b = st.columns(2)
     if "ham" in g:
         a.image(g["ham"], caption="Uydu görüntüsü. Sarı: cadde ekseni, camgöbeği: binaların arandığı ±30 m'lik şerit.")
