@@ -48,17 +48,6 @@ ATIF = ("Görüntü: Esri World Imagery (Esri, Vantor, Earthstar Geographics ve 
 
 SKOR_BIRIM = "standart sapma"
 
-TERIMLER = """
-| Terim | Anlamı |
-|---|---|
-| **Cephe binası** | Caddeye bakan ilk sıradaki bina. Yalnızca bunlar ölçülür. |
-| **Yapı lekesi** | Görüntüde tek parça görünen bina ya da bitişik bina grubu. Ölçüm birimi budur. |
-| **z-skoru** | Bir ölçümün, üç caddedeki bütün cephe binalarının ortalamasından kaç standart sapma uzakta olduğu. Böylece metre, derece ve yüzde gibi farklı birimler aynı ölçeğe gelir. |
-| **Standart sapma** | Binalar arasındaki tipik farklılık. Skorların birimi budur. |
-| **Bileşik skor** | Beş parametrenin z-skorlarının ağırlıklı ortalaması. 0 = ortalama, artı = daha düzensiz, eksi = daha düzenli. |
-| **Standart hata (SH)** | Cadde ortalamasının ne kadar güvenilir olduğu. Küçükse sonuç sağlamdır. |
-| **Fark kuralı** | İki caddenin skor farkı, farkın standart hatasının iki katından küçükse "güvenilir fark yok" denir. |
-"""
 
 
 def kisa(sid: str) -> str:
@@ -182,19 +171,6 @@ def ayrilma(ad: str) -> str:
     return f"{ad}'{'t' if sert else 'd'}{'e' if ince else 'a'}n"
 
 
-def fark_esigi(sh_a: float, sh_b: float) -> float:
-    """Güven sınırı: farkın standart hatasının iki katı, 2 × √(SH₁² + SH₂²)."""
-    return 2 * float(np.hypot(sh_a or 0, sh_b or 0))
-
-
-def fark_hukmu(a: float, sh_a: float, b: float, sh_b: float) -> str:
-    """Fark, güven sınırından küçükse "fark yok"."""
-    esik = fark_esigi(sh_a, sh_b)
-    if np.isfinite(esik) and abs(a - b) < esik:
-        return "fark yok"
-    return "daha düzensiz" if a > b else "daha düzenli"
-
-
 # --------------------------------------------------------------------------
 # Grafikler (Altair)
 # --------------------------------------------------------------------------
@@ -227,7 +203,7 @@ def skor_yorumu(skor: float, sh) -> str:
     sh = sh if sh is not None and np.isfinite(sh) else 0.0
     if abs(skor) <= sh:
         return "Ortalamaya yakın"
-    return "Ortalamadan daha düzensiz" if skor > 0 else "Ortalamadan daha düzenli"
+    return "Ortalamadan daha çarpık" if skor > 0 else "Ortalamadan daha az çarpık"
 
 
 def skor_grafigi(df: pd.DataFrame):
@@ -246,13 +222,13 @@ def skor_grafigi(df: pd.DataFrame):
                             labelPadding=10))
     x = alt.X("skor:Q", scale=alt.Scale(domain=[-sinir, sinir]),
               axis=alt.Axis(grid=False, tickCount=5),
-              title=f"Düzensizlik skoru ({SKOR_BIRIM})")
+              title=f"Çarpıklık skoru ({SKOR_BIRIM})")
     ipucu = [alt.Tooltip("cadde:N", title="Cadde"), alt.Tooltip("skor_yazi:N", title=f"Skor ({SKOR_BIRIM})"),
              alt.Tooltip("detay:N", title="Ayrıntı")]
     def _yon(xv, t, hiza):
         return alt.Chart(pd.DataFrame({"x": [xv], "t": [t]})).mark_text(
             align=hiza, dy=-yuk / 2 - 12, fontSize=12, fontWeight="bold", color=GRI).encode(x="x:Q", text="t:N")
-    yon = _yon(-sinir, "← daha düzenli", "left") + _yon(sinir, "daha düzensiz →", "right")
+    yon = _yon(-sinir, "← daha az çarpık", "left") + _yon(sinir, "daha çarpık →", "right")
     cubuk = alt.Chart(d).mark_bar(size=38, cornerRadius=4).encode(
         y=y, x=x, color=alt.Color("cadde:N", scale=renk, legend=None), tooltip=ipucu)
     sifir = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#0b0b0b", strokeWidth=1.5).encode(x="x:Q")
@@ -292,7 +268,7 @@ def katki_grafigi(df: pd.DataFrame):
     cubuk = alt.Chart(d).mark_bar(height={"band": 0.8}, opacity=.9).encode(
         y=y, yOffset=yo,
         x=alt.X("z:Q", scale=alt.Scale(domain=[-sinir, sinir]),
-                title=f"z-skoru ({SKOR_BIRIM})    ← daha düzenli   ·   daha düzensiz →"),
+                title=f"z-skoru ({SKOR_BIRIM})    ← daha az çarpık   ·   daha çarpık →"),
         color=alt.Color("cadde:N", scale=renk, sort=caddeler), tooltip=ipucu)
     hata = alt.Chart(d).mark_rule(color="#0b0b0b", opacity=.45, strokeWidth=1.2).encode(
         y=y, yOffset=yo, x="alt:Q", x2="ust:Q", tooltip=ipucu)
@@ -307,7 +283,7 @@ def katki_grafigi(df: pd.DataFrame):
 def parametre_tanim_tablosu() -> pd.DataFrame:
     w = agirliklar()
     return pd.DataFrame([{"Parametre": ETIKET[p], "Ne ölçer": NE_OLCER[p], "Birim": BIRIM[p],
-                          "Düzensiz sayılan": f"{YON[p]} düzensiz", "Skordaki ağırlık": f"%{100 * w[p]:.0f}"}
+                          "Çarpıklık yönü": f"{YON[p]} daha çarpık", "Skordaki ağırlık": f"%{100 * w[p]:.0f}"}
                          for p in PARAM])
 
 

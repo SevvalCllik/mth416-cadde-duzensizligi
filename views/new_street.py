@@ -121,12 +121,12 @@ sira = int(hepsi.loc[hepsi.sid == "yeni", "sira"].iloc[0])
 
 k1, k2 = st.columns([1, 1])
 with k1:
-    o.kart('<span class="etiket" style="background:#eda100"></span>Düzensizlik skoru',
+    o.kart('<span class="etiket" style="background:#eda100"></span>Çarpıklık skoru',
            o.sayi(oz["skor"]), o.SKOR_BIRIM,
            f"Standart hata ± {o.sayi(oz.get('skor_sh'), isaret=False)}<br>{oz['n_bina']} cephe binası ölçüldü")
 with k2:
     o.kart("Dört cadde arasındaki sırası", f"{sira}.", "/ 4",
-           "1 = en düzensiz, 4 = en düzenli<br>Projedeki üç caddeyle birlikte")
+           "1 = en çarpık, 4 = en az çarpık<br>Projedeki üç caddeyle birlikte")
 
 for u in oz["uyarilar"]:
     if "gölge" in u:
@@ -137,26 +137,19 @@ st.write("")
 st.subheader("Projedeki üç caddeyle karşılaştırma")
 st.altair_chart(o.skor_grafigi(hepsi), width="content")
 o.okuma(
-    "<b>Nasıl okunur:</b> Ortadaki siyah çizgi (0) projedeki üç caddenin ortalamasıdır. Çubuk sağa uzanıyorsa cadde "
-    "ortalamadan daha düzensiz, sola uzanıyorsa daha düzenli.<br>"
-    "<b>Sağdaki yazı:</b> Skor, ortalamadan standart hatasından daha uzaksa yönü yazılır; değilse \"ortalamaya yakın\" denir.<br>"
-    "<b>Birim:</b> standart sapma. Örneğin +0,30, bu caddedeki binaların üç caddenin ortalamasından 0,30 standart "
-    "sapma daha düzensiz olduğu anlamına gelir.")
+    "<b>Nasıl okunur:</b> Ortadaki siyah çizgi (0) projedeki üç caddenin ortalamasını gösterir. Sağa uzanan çubuk "
+    "caddenin ortalamadan daha çarpık, sola uzanan çubuk daha az çarpık olduğunu gösterir; çubuk uzadıkça fark büyür.")
 
-# Üç caddeyle karşılaştırma: fark güven sınırından küçükse "fark yok"
-satirlar = []
-for r in ref.itertuples():
-    fark = oz["skor"] - r.skor
-    esik = o.fark_esigi(oz.get("skor_sh"), r.sh)
-    hukum = o.fark_hukmu(oz["skor"], oz.get("skor_sh"), r.skor, r.sh)
-    if hukum == "fark yok":
-        metin = f"güvenilir bir fark yok (fark {o.sayi(abs(fark), isaret=False)} < güven sınırı {o.sayi(esik, isaret=False)})"
-    else:
-        metin = f"yeni cadde **{hukum}** (fark {o.sayi(abs(fark), isaret=False)} > güven sınırı {o.sayi(esik, isaret=False)})"
-    satirlar.append(f"- {r.cadde}: {metin}")
-st.markdown("**Ne gösteriyor?**")
-st.markdown("\n".join(satirlar))
-st.caption("Kural: iki caddenin skor farkı güven sınırından (farkın standart hatasının iki katı) küçükse fark güvenilir sayılmaz.")
+# Tek cümlelik sonuç: yeni caddenin dört cadde arasındaki yeri
+_s = hepsi.sort_values("skor", ascending=False).reset_index(drop=True)
+_i = int(_s.index[_s.sid == "yeni"][0])
+if _i == 0:
+    _yer = "dört cadde arasında en çarpık cadde"
+elif _i == len(_s) - 1:
+    _yer = "dört cadde arasında en az çarpık cadde"
+else:
+    _yer = f"{_s.loc[_i - 1, 'cadde']} ile {_s.loc[_i + 1, 'cadde']} arasında yer alıyor"
+st.markdown(f"**Sonuç:** {oz['ad']}, {o.sayi(oz['skor'])} çarpıklık skoruyla {_yer}.")
 
 with st.expander("Veri bilgisi"):
     bilgi = {
@@ -187,16 +180,17 @@ with st.expander("Parametre tablosu"):
     degerler = {"Yeni cadde": pt.set_index("parametre")["ortanca"].to_dict()}
     degerler.update({o.CADDELER[s]["semt"]: ort.loc[s].to_dict() for s in o.CADDELER})
     st.dataframe(o.deger_tablosu(degerler), hide_index=True, width="stretch")
-    st.markdown("**z-skorları** (± standart hata, birim: standart sapma; artı = daha düzensiz)")
+    st.markdown("**z-skorları** (± standart hata, birim: standart sapma; artı = daha çarpık)")
     st.dataframe(o.z_tablosu(tum_p), hide_index=True, width="stretch")
     st.markdown("**Parametreler ne ölçüyor?**")
     st.dataframe(o.parametre_tanim_tablosu(), hide_index=True, width="stretch")
 
-with st.expander("Farkı hangi özellik yarattı?"):
+with st.expander("Parametrelere göre karşılaştırma"):
     st.altair_chart(o.katki_grafigi(tum_p), width="stretch")
     o.okuma(
-        "<b>Nasıl okunur:</b> Her satır bir özellik, her renk bir cadde. Çubuk sağa uzanıyorsa cadde o "
-        "özellikte ortalamadan daha düzensiz, sola uzanıyorsa daha düzenli. İnce siyah çizgi ± 1 standart hata.")
+        "<b>Nasıl okunur:</b> Her satır bir parametreyi, her renk bir caddeyi gösterir. Sağa uzanan çubuk caddenin "
+        "o parametrede ortalamadan daha çarpık, sola uzanan çubuk daha az çarpık olduğunu gösterir. İnce siyah çizgi "
+        "± 1 standart hatadır.")
 
 with st.expander("İşlenmiş görüntüler"):
     g = oz["goruntuler"]
@@ -214,7 +208,7 @@ with st.expander("İşlenmiş görüntüler"):
     st.caption(f"Sarı: analiz edilen {oz['eksen']['uzunluk_m']} m. Gri: caddenin geri kalanı.")
     a, b = st.columns(2)
     if "ham" in g:
-        a.image(g["ham"], caption="Uydu görüntüsü. Sarı: cadde ekseni, camgöbeği: binaların arandığı ±30 m'lik şerit.")
+        a.image(g["ham"], caption="Uydu görüntüsü. Sarı çizgi: cadde ekseni. Camgöbeği çizgiler: binaların arandığı ±30 m'lik şerit.")
     if "tespit" in g:
         b.image(g["tespit"], caption="Bulunan binalar. Yeşil: ölçülen cephe binası, turuncu: bitişik bina grubu "
                                      "(500 m² üstü), gri çizgi: ölçüme girmeyen diğer binalar. Soluk kare: dışarıda bırakılan kare.")

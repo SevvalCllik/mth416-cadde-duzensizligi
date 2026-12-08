@@ -414,6 +414,36 @@ def _giren(sonuc: Dict, kare_id: str):
     return set(b["leke_id"].astype(int)), set(b.loc[b["bitisik"].astype(bool), "leke_id"].astype(int))
 
 
+def _yerlestir(ids, liste, eks):
+    """Kareleri cadde koordinatında birleştirir (kare numarası yazmadan); eksen çizgisini de döndürür."""
+    h, w = next(g for g in liste if g is not None).shape[:2]
+    x0, y0, x1, y1 = sokak._mozaik_cercevesi(eks, ids, (h, w))
+    tuval = np.zeros((y1 - y0, x1 - x0, 3), np.uint8)
+    for k, img in zip(ids, liste):
+        if img is not None:
+            xs = int(round(eks[k].merkez[0] - w / 2)) - x0
+            ys = int(round(eks[k].merkez[1] - h / 2)) - y0
+            tuval[ys:ys + h, xs:xs + w] = img
+    return tuval, sokak.eksen_cizgisi(eks, (h, w)) - [x0, y0]
+
+
+def _eksen_ciz(tuval, cizgi, sinir=True):
+    """Projedeki mozaiklerle aynı: kalın, koyu konturlu sarı eksen; camgöbeği ±30 m sınırı."""
+    out = tuval.copy()
+    k = max(6, round(min(out.shape[:2]) / 110))
+    if sinir:
+        menzil = config.CEPHE_MAX_M / config.PIKSEL_M
+        for yan in (1, -1):
+            kenar = [A + yan * menzil * n for A, n in sokak._isin_kokleri(cizgi, 8)]
+            if len(kenar) > 1:
+                cv2.polylines(out, [np.array(kenar).round().astype(np.int32)], False, (255, 255, 0),
+                              max(2, k // 3), cv2.LINE_AA)
+    c = [cizgi.round().astype(np.int32)]
+    cv2.polylines(out, c, False, (25, 25, 25), k + max(4, k // 2), cv2.LINE_AA)
+    cv2.polylines(out, c, False, (0, 255, 255), k, cv2.LINE_AA)
+    return out
+
+
 def goruntuler(sonuc: Dict, sokak_id: str) -> Dict[str, np.ndarray]:
     """Mozaikler (RGB): ham + eksen ve bina tespiti (+ eksen)."""
     kareler = sorted(sonuc["kareler"], key=lambda k: k.kare_id)
@@ -442,7 +472,8 @@ def goruntuler(sonuc: Dict, sokak_id: str) -> Dict[str, np.ndarray]:
     out = {}
     for ad, liste in (("ham", ham), ("tespit", tes)):
         if any(g is not None for g in liste):
-            out[ad] = cv2.cvtColor(sokak.mozaik(ids, liste, eks), cv2.COLOR_BGR2RGB)
+            tuval, cizgi = _yerlestir(ids, liste, eks)
+            out[ad] = cv2.cvtColor(_eksen_ciz(tuval, cizgi, sinir=ad == "ham"), cv2.COLOR_BGR2RGB)
     return out
 
 
