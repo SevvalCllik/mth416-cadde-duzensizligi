@@ -1,57 +1,74 @@
-# Cadde yapı dokusu düzensizliği
+# Cadde yapı dokusu çarpıklığı
 
-**Siteyi aç: https://mth416-cadde.streamlit.app** (kurulum gerekmez, tarayıcıda açılır)
+**Site: https://mth416-cadde.streamlit.app** (kurulum gerekmez, tarayıcıda açılır)
 
-İTÜ MAT/MTH 416 Görsel Veri Analizine Giriş dersi dönem projesi (Güz 2026). Proje ekibi: Şevval Çelik, Nehir Görgülü.
+Bu depo, İTÜ MAT/MTH 416 Görsel Veri Analizine Giriş dersi için hazırladığımız dönem projesinin web sitesidir
+(Güz 2026). Proje ekibi: Şevval Çelik, Nehir Görgülü.
 
-İstanbul'daki üç caddenin uydu görüntüsünden, caddeye bakan ilk sıra binaları bulup her birinde beş biçim özelliği
-ölçtük ve her caddeye bir düzensizlik skoru verdik. Yalnızca derste görülen klasik görüntü işleme yöntemleri
-kullanıldı (eşik, morfoloji, kontur, Canny, GLCM); makine öğrenmesi yok.
+## Proje
 
-**Sonuç:** Fevzipaşa Cd. (Karagümrük) +0,08, Tütüncü Mehmet Efendi Cd. (Göztepe) −0,04, Yıldızhan Cd. (Çağlayan) −0,20
-(birim: standart sapma; 0 = üç caddenin ortalaması). Her caddenin 1000 m'si ölçüldü (Yıldızhan Cd. 562 m, tamamı).
-Sıralama bir eğilim gösteriyor ama caddeler arasındaki farklar güven sınırının altında.
+Bu projede İstanbul'daki üç caddenin uydu görüntülerini inceledik. Her caddede caddeye bakan ilk sıra binaları
+tespit ettik, her binanın beş biçim özelliğini ölçtük ve bu ölçümlerden her cadde için bir çarpıklık skoru hesapladık.
+Çalışmada yalnızca derste gördüğümüz klasik görüntü işleme yöntemlerini kullandık (eşikleme, morfoloji, kontur,
+Canny, GLCM). Makine öğrenmesi ya da elle seçim kullanmadık.
+
+## Sonuç
+
+| Cadde | Semt (ilçe) | Ölçülen uzunluk | Bina sayısı | Çarpıklık skoru |
+|---|---|---|---|---|
+| Fevzipaşa Cd. | Karagümrük (Fatih) | 1000 m | 48 | +0,08 ± 0,07 |
+| Tütüncü Mehmet Efendi Cd. | Göztepe (Kadıköy) | 1000 m | 36 | −0,04 ± 0,08 |
+| Yıldızhan Cd. | Çağlayan (Kağıthane) | 562 m (caddenin tamamı) | 18 | −0,20 ± 0,14 |
+
+Skorun birimi standart sapmadır ve 0 değeri üç caddenin ortalamasını gösterir. Artı skor caddenin ortalamadan daha
+çarpık, eksi skor ise daha az çarpık olduğu anlamına gelir. ± ile verilen değer standart hatadır.
+
+Skorlara göre en çarpık cadde Fevzipaşa Caddesi, en az çarpık cadde Yıldızhan Caddesi oldu; Tütüncü Mehmet Efendi
+Caddesi ikisinin arasında yer aldı.
 
 ## Sitenin sayfaları
 
-1. **Proje: üç cadde.** Üç caddenin sonucu ve bu sonuca adım adım nasıl ulaşıldığı (görüntü alma, ön işleme,
-   bina tespiti, cephe seçimi, ölçüm, skor, sağlamlık testi).
-2. **Yeni cadde analizi.** Önce ilçe, sonra o ilçenin caddelerinden biri listeden seçilir. Site uydu görüntüsünü
-   kendisi indirir, projedeki adımların aynısını uygular ve yeni caddenin skorunu üç caddeyle aynı ölçekte hesaplar.
-   Bir analiz 1,5–2,5 dakika sürer.
+1. **Proje: üç cadde.** Bu sayfada üç caddenin sonucunu ve bu sonuca hangi adımlarla ulaştığımızı gösteriyoruz:
+   veri toplama, görüntü ön işleme, bina tespiti, cephe binası seçimi, parametre ölçümü, skor hesaplama ve skor
+   karşılaştırması.
+2. **Yeni cadde analizi.** Bu sayfada önce bir ilçe, ardından o ilçedeki caddelerden biri listeden seçiliyor. Site
+   caddenin uydu görüntüsünü kendisi indiriyor, projede uyguladığımız adımların aynısını uyguluyor ve yeni caddenin
+   skorunu üç caddeyle aynı ölçekte hesaplıyor. Bir analiz yaklaşık 1,5–2,5 dakika sürüyor.
 
-Not: Site bir süre kimse girmezse uyku moduna geçer. Açılışta "Yes, get this app back up" düğmesine basmak yeterli;
-yaklaşık 1 dakikada açılır.
+Not: Site bir süre kullanılmadığında uyku moduna geçiyor. Bu durumda açılış ekranındaki "Yes, get this app back up"
+düğmesine basmak yeterli; site yaklaşık 1 dakika içinde açılıyor.
 
 ## Kendi bilgisayarında çalıştırma
 
-Siteyi yukarıdaki linkten açmak için kurulum gerekmez. Kendi bilgisayarında çalıştırmak istersen: site bilgisayarında çalışır ve tarayıcıda açılır. Kurulum bir kez yapılır, yaklaşık 5 dakika sürer.
-"Yeni cadde analizi" sayfası uydu görüntüsü indirdiği için internet bağlantısı gerekir.
+Siteyi yukarıdaki bağlantıdan açmak için herhangi bir kurulum gerekmiyor. Siteyi kendi bilgisayarında çalıştırmak
+istersen aşağıdaki adımları izleyebilirsin. Kurulum yalnızca bir kez yapılıyor ve yaklaşık 5 dakika sürüyor.
+"Yeni cadde analizi" sayfası uydu görüntüsü indirdiği için internet bağlantısı gerekiyor.
 
 ### 1. Python 3.11'i kur (bilgisayarında yoksa)
 
 - **Windows:** https://www.python.org/downloads/release/python-3119/ adresinden "Windows installer (64-bit)"
   dosyasını indir. Kurulumun ilk ekranında **"Add python.exe to PATH"** kutusunu işaretlemeyi unutma.
-- **Mac:** Aynı adresten "macOS 64-bit universal2 installer" dosyasını indirip kur.
+- **Mac:** Aynı adresten "macOS 64-bit universal2 installer" dosyasını indir ve kur.
 
-Python 3.10, 3.11 ve 3.12 çalışır; 3.11 önerilir.
+Site Python 3.10, 3.11 ve 3.12 ile çalışıyor; biz 3.11'i öneriyoruz.
 
 ### 2. Siteyi indir
 
-İki yoldan biri:
+Aşağıdaki iki yoldan birini kullanabilirsin:
 
 - **Git ile:** `git clone https://github.com/SevvalCllik/mth416-cadde-duzensizligi.git`
-- **Git olmadan:** Bu sayfada yeşil **Code** düğmesi → **Download ZIP**. ZIP'i bir klasöre çıkar.
+- **Git olmadan:** Bu sayfadaki yeşil **Code** düğmesine bas ve **Download ZIP**'i seç. İnen ZIP dosyasını bir
+  klasöre çıkar.
 
 ### 3. Kur ve çalıştır
 
-Terminali (Mac: Terminal, Windows: PowerShell) aç ve indirdiğin klasöre geç:
+Terminali aç (Mac'te Terminal, Windows'ta PowerShell) ve indirdiğin klasöre geç:
 
 ```
 cd mth416-cadde-duzensizligi
 ```
 
-(ZIP ile indirdiysen klasörün adı `mth416-cadde-duzensizligi-main` olur.)
+ZIP ile indirdiysen klasörün adı `mth416-cadde-duzensizligi-main` olur.
 
 **Mac:**
 
@@ -71,9 +88,10 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Site tarayıcıda kendiliğinden açılır (açılmazsa: http://localhost:8501). Kapatmak için terminalde `Ctrl + C`.
+Site tarayıcıda kendiliğinden açılır. Açılmazsa tarayıcıda http://localhost:8501 adresine gidebilirsin. Siteyi
+kapatmak için terminalde `Ctrl + C` tuşlarına bas.
 
-**Sonraki açılışlarda** yalnızca şu iki satır yeterli (Windows'ta ilk satır `.venv\Scripts\activate`):
+**Sonraki açılışlarda** şu iki satırı çalıştırman yeterli (Windows'ta ilk satır `.venv\Scripts\activate` olmalı):
 
 ```
 source .venv/bin/activate
@@ -82,41 +100,44 @@ streamlit run app.py
 
 ### Sorun çıkarsa
 
-- `python3.11` ya da `py` bulunamadı: Python kurulmamış ya da Windows'ta "Add to PATH" işaretlenmemiş. Kurulumu tekrarla.
-- Windows'ta `activate` çalışmazsa PowerShell'de bir kez şunu çalıştır:
+- `python3.11` ya da `py` komutu bulunamazsa Python kurulmamış ya da Windows'ta "Add to PATH" kutusu
+  işaretlenmemiş demektir. Bu durumda kurulumu tekrarla.
+- Windows'ta `activate` komutu çalışmazsa PowerShell'de şu komutu bir kez çalıştır:
   `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
-- Not: Proje klasörü iCloud ya da OneDrive ile eşitlenen bir yerdeyse (ör. Masaüstü) ilk açılış çok yavaş olabilir.
-  Klasörü eşitlenmeyen bir yere koymak sorunu çözer.
+- Proje klasörü iCloud ya da OneDrive ile eşitlenen bir yerdeyse (örneğin Masaüstü), ilk açılış çok yavaş olabilir.
+  Klasörü eşitlenmeyen bir yere taşımak bu sorunu çözer.
 
 ## Yeni cadde nasıl analiz ediliyor?
 
-| Adım | Ne yapılıyor | Kural |
-|---|---|---|
-| Cadde ekseni | OpenStreetMap'te ilçe sınırı içinde bu addaki bütün yol parçaları; en uzun zincir, bölünmüş yolda iki şeridin ortası | Projedeki `core/tools/osm_line.py` |
-| Uzunluk | Caddenin ilk 1000 m'si (kuzey-güney yolda kuzey ucundan, doğu-batı yolda batı ucundan) | Kapsam kararı |
-| Kareler | Eksenin iki yanındaki 50 m'lik şerit, 512×512 piksel, 0,45 m/piksel, Esri World Imagery | Projedeki `core/tools/fetch_esri.py` |
-| Dikiş | Dört köşesi aynı uydu çekiminden gelmeyen kare dışarıda bırakılır, kalanlarla devam edilir | Proje kuralı |
-| Keskinlik | Hedefin (697) %85'inin altındaysa cadde reddedilir; %85–100 arasında uyarıyla hesaplanır | Proje kuralı (`KESKINLIK_TOLERANS`) |
-| Analiz | Ön işleme, bina tespiti, cephe seçimi, beş parametre | Projedeki `core/src/` |
-| Skor | `data/reference.json` içindeki dondurulmuş ortalama, sapma ve ağırlıklarla z-skoru | Üç caddenin sonucu değişmez |
-| Uyarı | 20'den az cephe binası varsa "güvenilirliği düşük" | Kapsam kararı |
+Yeni bir cadde, projenin üç caddesine uyguladığımız kurallarla analiz ediliyor:
 
-Doğrulama: bu hat, projenin üç caddesinde projeyle birebir aynı skorları veriyor
-(+0,0790 / −0,0405 / −0,2007; 48 / 36 / 18 bina).
+| Adım | Ne yapılıyor? | Dayanak |
+|---|---|---|
+| Cadde ekseni | OpenStreetMap'te ilçe sınırı içinde bu adı taşıyan bütün yol parçaları bulunur. En uzun zincir caddenin ekseni olarak alınır; bölünmüş yollarda iki şeridin ortası kullanılır. | `core/tools/osm_line.py` |
+| Uzunluk | Caddenin ilk 1000 m'si ölçülür. Kuzey-güney yönündeki yollarda kuzey ucundan, doğu-batı yönündeki yollarda batı ucundan başlanır. | Kapsam kararı |
+| Kareler | Eksenin iki yanındaki 50 m'lik şerit, Esri World Imagery'den 512 × 512 piksellik kareler halinde indirilir (0,45 m/piksel). | `core/tools/fetch_esri.py` |
+| Dikiş | Dört köşesi aynı uydu çekiminden gelmeyen kareler analize alınmaz ve analiz kalan karelerle sürdürülür. | Proje kuralı |
+| Keskinlik | Görüntünün keskinliği hedef değerin (697) %85'inden düşükse cadde analiz edilmez. Keskinlik %85 ile %100 arasındaysa skor bir uyarıyla birlikte verilir. | Proje kuralı (`KESKINLIK_TOLERANS`) |
+| Analiz | Görüntüye ön işleme uygulanır, binalar tespit edilir, cephe binaları seçilir ve beş parametre ölçülür. | `core/src/` |
+| Skor | Z-skorları, `data/reference.json` dosyasında sabitlenen ortalama, standart sapma ve ağırlıklarla hesaplanır. Bu sayede yeni cadde, üç caddenin sonuçlarını değiştirmez. | Proje kuralı |
+| Uyarı | 20'den az cephe binası ölçülebildiyse sonucun güvenilirliğinin düşük olduğu belirtilir. | Kapsam kararı |
+
+Bu analiz hattını projenin üç caddesinde de çalıştırdık. Hat, projedeki skorların birebir aynısını verdi
+(+0,0790 / −0,0405 / −0,2007; sırasıyla 48 / 36 / 18 bina).
 
 ## Klasörler
 
 | Yol | İçerik |
 |---|---|
-| `app.py` | Giriş noktası (iki sayfa) |
-| `views/` | Sayfalar: `three_streets.py` (üç cadde), `new_street.py` (yeni cadde analizi) |
+| `app.py` | Sitenin giriş noktası (iki sayfa) |
+| `views/` | Sayfalar: `three_streets.py` (üç cadde) ve `new_street.py` (yeni cadde analizi) |
 | `pipeline.py` | Yeni cadde analiz hattı (eksen, kareler, analiz, skor) |
 | `shared.py` | Sayfaların ortak verisi, metinleri ve grafikleri |
 | `core/` | Projenin analiz kodu: ön işleme, bina tespiti, cephe seçimi, beş parametre, skor |
-| `data/` | Dondurulmuş referans (`reference.json`), sonuç tabloları, ilçe listesi |
-| `data/images/` | Sitede gösterilen görseller; `before_after/` ön işlemenin önce/sonra görselleri |
-| `data/osm/` | İlçelerdeki adlı yollar (arama sunucuya bağlı kalmasın diye bir kez indirildi) |
-| `scripts/` | Bir kez çalıştırılan yardımcı betikler: `download_osm.py`, `make_before_after.py` |
+| `data/` | Sabitlenmiş referans değerleri (`reference.json`), sonuç tabloları ve ilçe listesi |
+| `data/images/` | Sitede gösterilen görseller; `before_after/` klasöründe ön işlemenin önce/sonra görselleri bulunur |
+| `data/osm/` | İlçelerdeki adlı yollar (cadde araması sunucuya bağlı kalmasın diye bir kez indirildi) |
+| `scripts/` | Yalnızca bir kez çalıştırılan yardımcı betikler: `download_osm.py`, `make_before_after.py` |
 
 Görüntü: Esri World Imagery (Esri, Vantor, Earthstar Geographics ve GIS Kullanıcı Topluluğu).
 Yol geometrisi: © OpenStreetMap katkıcıları (ODbL).
