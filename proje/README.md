@@ -5,7 +5,7 @@ biçim parametresi ölçtük. Bu ölçüleri z-skoruna çevirip bileşik bir ça
 karşılaştırdık. Yöntem klasik görüntü işlemedir (Hafta 2–9): eşik, morfoloji, kontur, Canny ve GLCM kullanıldı;
 makine öğrenmesi ya da CNN kullanılmadı.
 
-Projenin web sitesi: https://mth416-cadde.streamlit.app (sitenin kodu bu deponun ana klasöründe).
+**Site: https://mth416-cadde.streamlit.app**
 
 ## Caddeler
 

@@ -5,10 +5,8 @@
 Bu depo, İTÜ MAT/MTH 416 Görsel Veri Analizine Giriş dersi için hazırladığımız dönem projesinin tamamını içerir
 (Güz 2026). Proje ekibi: Şevval Çelik, Nehir Görgülü.
 
-- **Ana klasör:** projenin web sitesi.
-- **`proje/` klasörü:** projenin kendisi: analiz kodu, ham uydu kareleri, işlenmiş görüntüler, grafikler, sonuç
-  tabloları, parametre yorumları ve anlatım/sunum rehberi. Projeyi baştan çalıştırma adımları `proje/README.md`
-  dosyasında.
+Analiz kodu, ham uydu kareleri, işlenmiş görüntüler, grafikler, sonuç tabloları, parametre yorumları ve
+anlatım/sunum rehberi `proje/` klasöründe. Projeyi baştan çalıştırma adımları `proje/README.md` dosyasında.
 
 ## Proje
 
