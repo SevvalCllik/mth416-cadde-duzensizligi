@@ -53,7 +53,7 @@ istersen aşağıdaki adımları izleyebilirsin. Kurulum yalnızca bir kez yapı
   dosyasını indir. Kurulumun ilk ekranında **"Add python.exe to PATH"** kutusunu işaretlemeyi unutma.
 - **Mac:** Aynı adresten "macOS 64-bit universal2 installer" dosyasını indir ve kur.
 
-Site Python 3.10, 3.11 ve 3.12 ile çalışıyor; biz 3.11'i öneriyoruz.
+Siteyi Python 3.11 ile test ettik.
 
 ### 2. Siteyi indir
 
