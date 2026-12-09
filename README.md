@@ -1,6 +1,6 @@
 # Cadde yapı dokusu çarpıklığı
 
-**Site: https://mth416-cadde.streamlit.app** (kurulum gerekmez, tarayıcıda açılır)
+https://mth416-cadde.streamlit.app
 
 Bu depo, İTÜ MAT/MTH 416 Görsel Veri Analizine Giriş dersi için hazırladığımız dönem projesinin tamamını içerir
 (Güz 2026). Proje ekibi: Şevval Çelik, Nehir Görgülü.
