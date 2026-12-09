@@ -1,0 +1,141 @@
+kare_id,sokak_id,parametre,deger,n_leke,durum,aciklama
+cag-01_t01,cag-01,sikisiklik,6.565113830566406,2,tamam,
+cag-01_t01,cag-01,kenar_yogunlugu,0.09740239358045452,2,tamam,
+cag-01_t01,cag-01,yonelim_sapmasi,,0,tamam,karede cephe binası yok
+cag-01_t01,cag-01,doku_karisikligi,1.9622117387820515,2,tamam,
+cag-01_t01,cag-01,sekil_duzeni,,0,tamam,karede cephe binası yok
+cag-01_t02,cag-01,sikisiklik,3.3735923767089844,2,tamam,
+cag-01_t02,cag-01,kenar_yogunlugu,0.06862548469046664,2,tamam,
+cag-01_t02,cag-01,yonelim_sapmasi,35.10312451184936,1,tamam,
+cag-01_t02,cag-01,doku_karisikligi,1.488946639908898,2,tamam,
+cag-01_t02,cag-01,sekil_duzeni,0.6582260486694697,1,tamam,
+cag-01_t03,cag-01,sikisiklik,8.9044189453125,5,tamam,
+cag-01_t03,cag-01,kenar_yogunlugu,0.06983655274888559,5,tamam,
+cag-01_t03,cag-01,yonelim_sapmasi,10.283280134201064,4,tamam,
+cag-01_t03,cag-01,doku_karisikligi,1.3201504629629632,5,tamam,
+cag-01_t03,cag-01,sekil_duzeni,0.5427993086635163,4,tamam,
+cag-01_t04,cag-01,sikisiklik,3.1458114624023437,3,tamam,
+cag-01_t04,cag-01,kenar_yogunlugu,0.11853924311588868,3,tamam,
+cag-01_t04,cag-01,yonelim_sapmasi,,0,tamam,karede cephe binası yok
+cag-01_t04,cag-01,doku_karisikligi,2.282379047093451,3,tamam,
+cag-01_t04,cag-01,sekil_duzeni,,0,tamam,karede cephe binası yok
+cag-01_t05,cag-01,sikisiklik,3.32720947265625,6,tamam,
+cag-01_t05,cag-01,kenar_yogunlugu,0.14938365516517024,6,tamam,
+cag-01_t05,cag-01,yonelim_sapmasi,20.818086624145508,4,tamam,
+cag-01_t05,cag-01,doku_karisikligi,2.8733950402242194,6,tamam,
+cag-01_t05,cag-01,sekil_duzeni,0.41242351019923795,4,tamam,
+cag-01_t06,cag-01,sikisiklik,,0,tamam,karede cephe binası yok
+cag-01_t06,cag-01,kenar_yogunlugu,,0,tamam,karede cephe binası yok
+cag-01_t06,cag-01,yonelim_sapmasi,,0,tamam,karede cephe binası yok
+cag-01_t06,cag-01,doku_karisikligi,,0,tamam,karede cephe binası yok
+cag-01_t06,cag-01,sekil_duzeni,,0,tamam,karede cephe binası yok
+cag-01_t07,cag-01,sikisiklik,,0,tamam,karede cephe binası yok
+cag-01_t07,cag-01,kenar_yogunlugu,,0,tamam,karede cephe binası yok
+cag-01_t07,cag-01,yonelim_sapmasi,,0,tamam,karede cephe binası yok
+cag-01_t07,cag-01,doku_karisikligi,,0,tamam,karede cephe binası yok
+cag-01_t07,cag-01,sekil_duzeni,,0,tamam,karede cephe binası yok
+cag-01_t08,cag-01,sikisiklik,,0,tamam,karede cephe binası yok
+cag-01_t08,cag-01,kenar_yogunlugu,,0,tamam,karede cephe binası yok
+cag-01_t08,cag-01,yonelim_sapmasi,,0,tamam,karede cephe binası yok
+cag-01_t08,cag-01,doku_karisikligi,,0,tamam,karede cephe binası yok
+cag-01_t08,cag-01,sekil_duzeni,,0,tamam,karede cephe binası yok
+kar-01_t01,kar-01,sikisiklik,,0,tamam,karede cephe binası yok
+kar-01_t01,kar-01,kenar_yogunlugu,,0,tamam,karede cephe binası yok
+kar-01_t01,kar-01,yonelim_sapmasi,,0,tamam,karede cephe binası yok
+kar-01_t01,kar-01,doku_karisikligi,,0,tamam,karede cephe binası yok
+kar-01_t01,kar-01,sekil_duzeni,,0,tamam,karede cephe binası yok
+kar-01_t02,kar-01,sikisiklik,8.55,3,tamam,
+kar-01_t02,kar-01,kenar_yogunlugu,0.14471057884231536,3,tamam,
+kar-01_t02,kar-01,yonelim_sapmasi,19.44139927189198,3,tamam,
+kar-01_t02,kar-01,doku_karisikligi,2.9525049603174605,3,tamam,
+kar-01_t02,kar-01,sekil_duzeni,0.5068396259600595,3,tamam,
+kar-01_t03,kar-01,sikisiklik,,0,tamam,karede cephe binası yok
+kar-01_t03,kar-01,kenar_yogunlugu,,0,tamam,karede cephe binası yok
+kar-01_t03,kar-01,yonelim_sapmasi,,0,tamam,karede cephe binası yok
+kar-01_t03,kar-01,doku_karisikligi,,0,tamam,karede cephe binası yok
+kar-01_t03,kar-01,sekil_duzeni,,0,tamam,karede cephe binası yok
+kar-01_t04,kar-01,sikisiklik,2.25,9,tamam,
+kar-01_t04,kar-01,kenar_yogunlugu,0.16452780519907864,9,tamam,
+kar-01_t04,kar-01,yonelim_sapmasi,26.035727977752686,8,tamam,
+kar-01_t04,kar-01,doku_karisikligi,3.057790178571428,9,tamam,
+kar-01_t04,kar-01,sekil_duzeni,0.6352476426970952,8,tamam,
+kar-01_t05,kar-01,sikisiklik,3.7758087158203124,5,tamam,
+kar-01_t05,kar-01,kenar_yogunlugu,0.1650607937600367,5,tamam,
+kar-01_t05,kar-01,yonelim_sapmasi,8.391321182250977,4,tamam,
+kar-01_t05,kar-01,doku_karisikligi,3.4721446078431377,5,tamam,
+kar-01_t05,kar-01,sekil_duzeni,0.5283739136823123,4,tamam,
+kar-01_t06,kar-01,sikisiklik,3.5528961181640626,4,tamam,
+kar-01_t06,kar-01,kenar_yogunlugu,0.19363874017339366,4,tamam,
+kar-01_t06,kar-01,yonelim_sapmasi,4.029732922134464,3,tamam,
+kar-01_t06,kar-01,doku_karisikligi,3.8550562423687422,4,tamam,
+kar-01_t06,kar-01,sekil_duzeni,0.5187496493351826,3,tamam,
+kar-01_t07,kar-01,sikisiklik,3.9128974914550785,10,tamam,
+kar-01_t07,kar-01,kenar_yogunlugu,0.16526267640436365,10,tamam,
+kar-01_t07,kar-01,yonelim_sapmasi,15.551234969475516,9,tamam,
+kar-01_t07,kar-01,doku_karisikligi,3.321986329958125,10,tamam,
+kar-01_t07,kar-01,sekil_duzeni,0.47723341869954383,9,tamam,
+kar-01_t08,kar-01,sikisiklik,3.9599807739257815,5,tamam,
+kar-01_t08,kar-01,kenar_yogunlugu,0.18870656370656372,5,tamam,
+kar-01_t08,kar-01,yonelim_sapmasi,11.776809161909242,3,tamam,
+kar-01_t08,kar-01,doku_karisikligi,2.999016203703704,5,tamam,
+kar-01_t08,kar-01,sekil_duzeni,0.5482161792392901,3,tamam,
+kar-01_t09,kar-01,sikisiklik,4.0472053527832035,12,tamam,
+kar-01_t09,kar-01,kenar_yogunlugu,0.16424938870759304,12,tamam,
+kar-01_t09,kar-01,yonelim_sapmasi,10.28733470554586,9,tamam,
+kar-01_t09,kar-01,doku_karisikligi,3.4904233063392534,12,tamam,
+kar-01_t09,kar-01,sekil_duzeni,0.5684109599405761,9,tamam,
+kar-01_t10,kar-01,sikisiklik,,0,tamam,karede cephe binası yok
+kar-01_t10,kar-01,kenar_yogunlugu,,0,tamam,karede cephe binası yok
+kar-01_t10,kar-01,yonelim_sapmasi,,0,tamam,karede cephe binası yok
+kar-01_t10,kar-01,doku_karisikligi,,0,tamam,karede cephe binası yok
+kar-01_t10,kar-01,sekil_duzeni,,0,tamam,karede cephe binası yok
+goz-01_t01,goz-01,sikisiklik,2.515814208984375,1,tamam,
+goz-01_t01,goz-01,kenar_yogunlugu,0.3373493975903614,1,tamam,
+goz-01_t01,goz-01,yonelim_sapmasi,1.8003660081799566,1,tamam,
+goz-01_t01,goz-01,doku_karisikligi,10.710138888888885,1,tamam,
+goz-01_t01,goz-01,sekil_duzeni,0.7692308000695831,1,tamam,
+goz-01_t02,goz-01,sikisiklik,2.0215118408203123,6,tamam,
+goz-01_t02,goz-01,kenar_yogunlugu,0.12512822554263642,6,tamam,
+goz-01_t02,goz-01,yonelim_sapmasi,6.9961053684506,5,tamam,
+goz-01_t02,goz-01,doku_karisikligi,2.9554148642917726,6,tamam,
+goz-01_t02,goz-01,sekil_duzeni,0.4981169792828364,5,tamam,
+goz-01_t03,goz-01,sikisiklik,2.7,5,tamam,
+goz-01_t03,goz-01,kenar_yogunlugu,0.12037413582757218,5,tamam,
+goz-01_t03,goz-01,yonelim_sapmasi,2.539804458618164,4,tamam,
+goz-01_t03,goz-01,doku_karisikligi,2.824242187499999,5,tamam,
+goz-01_t03,goz-01,sekil_duzeni,0.4897704974419036,4,tamam,
+goz-01_t04,goz-01,sikisiklik,2.4722053527832033,6,tamam,
+goz-01_t04,goz-01,kenar_yogunlugu,0.15383824874073598,6,tamam,
+goz-01_t04,goz-01,yonelim_sapmasi,17.41485774151876,5,tamam,
+goz-01_t04,goz-01,doku_karisikligi,2.675584984756097,6,tamam,
+goz-01_t04,goz-01,sekil_duzeni,0.5234816916762073,5,tamam,
+goz-01_t05,goz-01,sikisiklik,2.515814208984375,5,tamam,
+goz-01_t05,goz-01,kenar_yogunlugu,0.13932018464120857,5,tamam,
+goz-01_t05,goz-01,yonelim_sapmasi,22.884079384571663,1,tamam,
+goz-01_t05,goz-01,doku_karisikligi,3.269984984984985,5,tamam,
+goz-01_t05,goz-01,sekil_duzeni,0.45747562478501913,1,tamam,
+goz-01_t06,goz-01,sikisiklik,2.3386047363281253,4,tamam,
+goz-01_t06,goz-01,kenar_yogunlugu,0.11124750689473026,4,tamam,
+goz-01_t06,goz-01,yonelim_sapmasi,17.235678214636692,3,tamam,
+goz-01_t06,goz-01,doku_karisikligi,2.276919252320902,4,tamam,
+goz-01_t06,goz-01,sekil_duzeni,0.47546954811700176,3,tamam,
+goz-01_t07,goz-01,sikisiklik,1.52720947265625,1,tamam,
+goz-01_t07,goz-01,kenar_yogunlugu,0.11576663049828896,1,tamam,
+goz-01_t07,goz-01,yonelim_sapmasi,,0,tamam,karede cephe binası yok
+goz-01_t07,goz-01,doku_karisikligi,2.4450639378365144,1,tamam,
+goz-01_t07,goz-01,sekil_duzeni,,0,tamam,karede cephe binası yok
+goz-01_t08,goz-01,sikisiklik,8.09857177734375,1,tamam,
+goz-01_t08,goz-01,kenar_yogunlugu,0.13985642116458388,1,tamam,
+goz-01_t08,goz-01,yonelim_sapmasi,0.2360230383678399,1,tamam,
+goz-01_t08,goz-01,doku_karisikligi,3.2072646103896103,1,tamam,
+goz-01_t08,goz-01,sekil_duzeni,0.34276330282424805,1,tamam,
+goz-01_t09,goz-01,sikisiklik,5.85,6,tamam,
+goz-01_t09,goz-01,kenar_yogunlugu,0.13420026964860915,6,tamam,
+goz-01_t09,goz-01,yonelim_sapmasi,6.830255508422852,4,tamam,
+goz-01_t09,goz-01,doku_karisikligi,2.5245628417073247,6,tamam,
+goz-01_t09,goz-01,sekil_duzeni,0.4349924667315106,4,tamam,
+goz-01_t10,goz-01,sikisiklik,3.6,1,tamam,
+goz-01_t10,goz-01,kenar_yogunlugu,0.078372928903305,1,tamam,
+goz-01_t10,goz-01,yonelim_sapmasi,,0,tamam,karede cephe binası yok
+goz-01_t10,goz-01,doku_karisikligi,1.3649274614961497,1,tamam,
+goz-01_t10,goz-01,sekil_duzeni,,0,tamam,karede cephe binası yok

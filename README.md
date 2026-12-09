@@ -2,8 +2,13 @@
 
 **Site: https://mth416-cadde.streamlit.app** (kurulum gerekmez, tarayıcıda açılır)
 
-Bu depo, İTÜ MAT/MTH 416 Görsel Veri Analizine Giriş dersi için hazırladığımız dönem projesinin web sitesidir
+Bu depo, İTÜ MAT/MTH 416 Görsel Veri Analizine Giriş dersi için hazırladığımız dönem projesinin tamamını içerir
 (Güz 2026). Proje ekibi: Şevval Çelik, Nehir Görgülü.
+
+- **Ana klasör:** projenin web sitesi.
+- **`proje/` klasörü:** projenin kendisi: analiz kodu, ham uydu kareleri, işlenmiş görüntüler, grafikler, sonuç
+  tabloları, parametre yorumları ve anlatım/sunum rehberi. Projeyi baştan çalıştırma adımları `proje/README.md`
+  dosyasında.
 
 ## Proje
 
@@ -129,6 +134,7 @@ Bu analiz hattını projenin üç caddesinde de çalıştırdık. Hat, projedeki
 
 | Yol | İçerik |
 |---|---|
+| `proje/` | Projenin tamamı: kod (`1_kod/`), cadde görüntüleri, işlenmiş görüntüler, grafikler, sonuçlar, görüntü işleme örnekleri ve belgeler |
 | `app.py` | Sitenin giriş noktası (iki sayfa) |
 | `views/` | Sayfalar: `three_streets.py` (üç cadde) ve `new_street.py` (yeni cadde analizi) |
 | `pipeline.py` | Yeni cadde analiz hattı (eksen, kareler, analiz, skor) |

@@ -1,0 +1,4 @@
+sokak_id,gri_L_ham,gri_L_islenmis,gri_sapma_ham,gri_sapma_islenmis,parca_islemesiz,parca_morfolojisiz,leke_tam,leke_sayilan,leke_cephe,kenar_yogunlugu_tam,doku_karisikligi_tam,kenar_yogunlugu_keskinlik_esitlemesiz,doku_karisikligi_keskinlik_esitlemesiz,kenar_yogunlugu_on_islemesiz,doku_karisikligi_on_islemesiz
+cag-01,147.332,138.637,33.583,33.674,3412,2578,235,164,18,0.097,1.962,0.097,1.987,0.164,3.638
+goz-01,147.956,138.999,32.104,32.058,6663,5184,350,240,36,0.13,2.75,0.139,3.302,0.182,6.881
+kar-01,136.3,137.424,38.113,35.607,2651,1893,385,273,48,0.165,3.322,0.165,3.322,0.221,5.635
